@@ -23,6 +23,7 @@ Gunakan satu sumber kebenaran untuk skema database. Jika nanti memilih ORM, sepa
 - Respons error: `{ "status": "error", "message": "...", "errors": ... }`
 - Tanggal: `YYYY-MM-DD`; timestamp: ISO 8601
 - Jangan mengubah path, nama field, atau bentuk respons tanpa memperbarui OpenAPI dan mengoordinasikannya dengan frontend.
+- Logout mencabut JWT yang sedang digunakan; tabel `auth_token_revocations` harus tersedia dari schema database. Untuk database yang sudah ada, jalankan migration `database/migrations/002_auth_token_revocations.sql`.
 
 Endpoint utama mencakup autentikasi, bahan, batch stok, pengajuan, penyerahan, pengembalian, penyesuaian stok, peringatan, mutasi, dan laporan. Lihat OpenAPI untuk daftar endpoint, role yang diizinkan, skema payload, serta kode respons.
 
@@ -96,9 +97,16 @@ Gunakan migration untuk semua perubahan skema; jangan mengandalkan perubahan man
 
 ## 7. Konfigurasi dan cara menjalankan
 
-Simpan konfigurasi lokal di `backend/.env`; jangan commit file tersebut atau rahasia. Isi `backend/.env.example` dengan **nama variabel dan contoh non-rahasia**, misalnya URL database lokal, port server, secret JWT placeholder, dan origin frontend. Validasi konfigurasi saat aplikasi mulai, dan hentikan proses dengan pesan jelas bila konfigurasi wajib tidak tersedia.
+Salin `.env.example` menjadi `.env`, lalu isi `DB_PASSWORD` dan ganti `JWT_SECRET` dengan secret acak minimal 32 karakter. Jangan commit `.env` atau membagikan secret. Aplikasi memvalidasi konfigurasi saat startup dan mengecek koneksi MySQL sebelum membuka port.
 
-Perintah start, migration, seed, dan test ditambahkan ke `package.json` saat proyek diinisialisasi. Dokumentasikan perintah yang benar di sini setelah tool dan script final disepakati; jangan mengandalkan perintah yang belum ada.
+Jalankan dari folder `backend/`:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm run dev
+```
+
+Server melayani API pada `http://localhost:3000/api/v1`; endpoint pemeriksaan awal tersedia di `http://localhost:3000/health`. `npm start` menjalankan server tanpa mode watch, sedangkan `npm test` menjalankan tes Vitest. Pastikan MySQL aktif dan database sudah dibuat sebelum menjalankan server.
 
 ## 8. Kriteria selesai untuk setiap fitur
 
