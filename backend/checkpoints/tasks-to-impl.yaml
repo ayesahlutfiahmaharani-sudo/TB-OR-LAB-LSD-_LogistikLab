@@ -1,0 +1,256 @@
+metadata:
+  generated: "2026-12-10"
+  source_tasks: "backend/implementation-plan-auth-bahan-batch.md"
+  last_updated: "2026-12-10"
+
+summary:
+  total_tasks: 8
+  completed_tasks: 8
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T001"
+    description: "Tambahkan middleware otorisasi role"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/middleware/authorizeRoles.js"
+          changes:
+            - change_type: "added"
+              description: "Tolak pengguna yang tidak memiliki salah satu role yang diizinkan."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Diuji melalui route bahan dan batch."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["FR-01", "NFR-02"]
+      full_trace: "FR-01,NFR-02 → 1.1 → T001 → authorizeRoles.js"
+  - task_id: "T002"
+    description: "Uji autentikasi dan pembatasan role"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/bahan.test.js"
+          changes:
+            - change_type: "added"
+              description: "Uji akses tanpa token, role non-laboran, dan role yang diizinkan."
+        - file: "backend/tests/batch.test.js"
+          changes:
+            - change_type: "added"
+              description: "Uji akses laboran/kepala lab dan penolakan role yang tidak sesuai."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Tes autentikasi register/login/logout yang ada tetap lulus."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["FR-01", "NFR-02"]
+      full_trace: "FR-01,NFR-02 → 1.1 → T002 → bahan.test.js,batch.test.js"
+  - task_id: "T003"
+    description: "Implementasikan service bahan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/bahanService.js"
+          changes:
+            - change_type: "added"
+              description: "Implementasi query bahan, kalkulasi stok, normalisasi kategori, dan validasi satuan."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["FR-02", "FR-04", "NFR-06", "BR-08"]
+      full_trace: "FR-02,FR-04,NFR-06,BR-08 → 2.1 → T003 → bahanService.js"
+  - task_id: "T004"
+    description: "Implementasikan controller dan route bahan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/controllers/bahanController.js"
+          changes:
+            - change_type: "added"
+              description: "Validasi Zod dan handler endpoint bahan."
+        - file: "backend/src/routes/bahanRoutes.js"
+          changes:
+            - change_type: "added"
+              description: "Route bahan dengan autentikasi dan otorisasi laboran."
+        - file: "backend/src/app.js"
+          changes:
+            - change_type: "modified"
+              description: "Mount route bahan dan batch pada API v1."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["FR-02", "FR-04", "NFR-06", "BR-08"]
+      full_trace: "FR-02,FR-04,NFR-06,BR-08 → 2.1 → T004 → bahanController.js,bahanRoutes.js,app.js"
+  - task_id: "T005"
+    description: "Tambahkan tes endpoint bahan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/bahan.test.js"
+          changes:
+            - change_type: "added"
+              description: "Uji daftar/detail, CRUD, filter, pagination, role, stok, validasi satuan, dan autentikasi."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["FR-02", "FR-04", "NFR-06", "BR-08"]
+      full_trace: "FR-02,FR-04,NFR-06,BR-08 → 2.1 → T005 → bahan.test.js"
+  - task_id: "T006"
+    description: "Implementasikan service batch dengan transaksi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/batchService.js"
+          changes:
+            - change_type: "added"
+              description: "Implementasi query/filter batch dan transaksi batch plus mutasi masuk."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["FR-02", "BR-07", "NFR-03"]
+      full_trace: "FR-02,BR-07,NFR-03 → 3.1 → T006 → batchService.js"
+  - task_id: "T007"
+    description: "Implementasikan controller dan route batch"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/controllers/batchController.js"
+          changes:
+            - change_type: "added"
+              description: "Validasi Zod dan handler endpoint batch."
+        - file: "backend/src/routes/batchRoutes.js"
+          changes:
+            - change_type: "added"
+              description: "Route batch dengan autentikasi dan role laboran/kepala lab."
+        - file: "backend/src/app.js"
+          changes:
+            - change_type: "modified"
+              description: "Mount route batch pada API v1."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["FR-02", "BR-07", "NFR-03"]
+      full_trace: "FR-02,BR-07,NFR-03 → 3.1 → T007 → batchController.js,batchRoutes.js,app.js"
+  - task_id: "T008"
+    description: "Tambahkan tes endpoint batch"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/batch.test.js"
+          changes:
+            - change_type: "added"
+              description: "Uji daftar/detail, filter, role, pembuatan kode, transaksi, dan rollback."
+    verification:
+      build_passed: null
+      test_results:
+        command: "cd backend; npm test"
+        passed: 28
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["FR-02", "BR-07", "NFR-03"]
+      full_trace: "FR-02,BR-07,NFR-03 → 3.1 → T008 → batch.test.js"
+
+pending_tasks: []
+untracked_changes: []
+
+traceability_chain:
+  - chain_id: "TRACE-AUTH"
+    requirement: "FR-01"
+    plan_phase: "Phase-1"
+    plan_item: "1.1"
+    tasks: ["T001", "T002"]
+    files:
+      - "backend/src/middleware/authorizeRoles.js"
+      - "backend/tests/bahan.test.js"
+      - "backend/tests/batch.test.js"
+    status: "complete"
+  - chain_id: "TRACE-BAHAN"
+    requirement: "FR-02,FR-04,NFR-06,BR-08"
+    plan_phase: "Phase-2"
+    plan_item: "2.1"
+    tasks: ["T003", "T004", "T005"]
+    files:
+      - "backend/src/services/bahanService.js"
+      - "backend/src/controllers/bahanController.js"
+      - "backend/src/routes/bahanRoutes.js"
+      - "backend/src/app.js"
+      - "backend/tests/bahan.test.js"
+    status: "complete"
+  - chain_id: "TRACE-BATCH"
+    requirement: "FR-02,BR-07,NFR-03"
+    plan_phase: "Phase-3"
+    plan_item: "3.1"
+    tasks: ["T006", "T007", "T008"]
+    files:
+      - "backend/src/services/batchService.js"
+      - "backend/src/controllers/batchController.js"
+      - "backend/src/routes/batchRoutes.js"
+      - "backend/src/app.js"
+      - "backend/tests/batch.test.js"
+    status: "complete"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Tidak dilakukan verifikasi terhadap server MySQL hidup; integrasi database diuji dengan mock pool."
+    - "Tidak ada build script di package.json; syntax JavaScript diperiksa dengan node --check."
+  blocking_issues: []

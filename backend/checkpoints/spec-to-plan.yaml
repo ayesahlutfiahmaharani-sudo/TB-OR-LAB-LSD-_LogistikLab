@@ -1,0 +1,105 @@
+metadata:
+  generated: "2026-12-10"
+  source_spec: "docs/perencanaan/PRD_LogistikLab.md; docs/api/openapi.yaml"
+  target_plan: "backend/implementation-plan-auth-bahan-batch.md"
+
+summary:
+  total_requirements: 8
+  covered_requirements: 8
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "FR-01"
+    req_description: "Login/logout dan hak akses berdasarkan role"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Fondasi autentikasi dan role"
+      items:
+        - item_id: "1.1"
+          description: "Tambahkan middleware role dan tegakkan akses berdasarkan pengguna terautentikasi"
+    notes: "Login, logout, dan registrasi sudah tersedia; pertahankan dan uji perilakunya."
+  - req_id: "NFR-02"
+    req_description: "Password ter-hash dan akses fitur dibatasi sesuai role"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Fondasi autentikasi dan role"
+      items:
+        - item_id: "1.1"
+          description: "Tambahkan middleware role dan tegakkan akses berdasarkan pengguna terautentikasi"
+    notes: "Gunakan implementasi bcrypt/JWT yang sudah ada."
+  - req_id: "FR-02"
+    req_description: "Manajemen data master bahan dan penambahan stok sebagai batch"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Master bahan"
+      items:
+        - item_id: "2.1"
+          description: "Implementasikan endpoint master bahan"
+      additional_items:
+        - item_id: "3.1"
+          description: "Implementasikan endpoint batch stok dan pencatatan mutasi"
+    notes: ""
+  - req_id: "FR-04"
+    req_description: "Dosen/asisten dapat melihat ketersediaan stok"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Master bahan"
+      items:
+        - item_id: "2.1"
+          description: "Daftar bahan menampilkan stok total dan stok tersedia"
+    notes: "Endpoint baca hanya memerlukan autentikasi; perubahan bahan memerlukan role laboran."
+  - req_id: "NFR-06"
+    req_description: "Setiap bahan memakai satu satuan baku"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Master bahan"
+      items:
+        - item_id: "2.1"
+          description: "Tolak perubahan satuan setelah bahan memiliki batch"
+    notes: ""
+  - req_id: "BR-07"
+    req_description: "Setiap stok masuk membentuk batch dengan kode unik"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Batch stok"
+      items:
+        - item_id: "3.1"
+          description: "Buat batch dengan kode unik dan mutasi masuk dalam satu transaksi"
+    notes: ""
+  - req_id: "BR-08"
+    req_description: "Setiap bahan memiliki satu satuan baku"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Master bahan"
+      items:
+        - item_id: "2.1"
+          description: "Jaga satuan baku dengan melarang perubahan setelah batch tercatat"
+    notes: ""
+  - req_id: "NFR-03"
+    req_description: "Stok tidak negatif dan setiap perubahan stok tercatat"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Batch stok"
+      items:
+        - item_id: "3.1"
+          description: "Simpan stok masuk dan mutasi atomik"
+    notes: "Berlaku untuk operasi penambahan batch yang termasuk dalam cakupan ini."
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Tidak tersedia constitution.md; batasan diambil dari backend/README.md."
+    - "Acuan PRD menggunakan FR/NFR/BR, bukan ID REQ-XXX."
