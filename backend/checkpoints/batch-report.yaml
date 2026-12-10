@@ -1,191 +1,64 @@
-batch_id: "B01"
-completed_tasks: ["T001", "T002", "T003", "T004", "T005", "T006", "T007", "T008"]
+batch_id: "B06"
+completed_tasks: ["T020"]
 blocked_tasks: []
 files_changed:
-  T001:
+  T020:
+    - file: "backend/src/routes/pengajuanRoutes.js"
+      change_type: "modified"
+      description: "Verifikasi pemetaan route dan pembatasan role."
+    - file: "backend/src/middleware/authenticate.js"
+      change_type: "modified"
+      description: "Pastikan autentikasi Bearer menghasilkan respons 401 konsisten."
     - file: "backend/src/middleware/authorizeRoles.js"
-      change_type: "created"
-      description: "Middleware otorisasi role dengan format 403 standar."
-  T002:
-    - file: "backend/tests/bahan.test.js"
-      change_type: "created"
-      description: "Tes autentikasi dan role pada endpoint bahan."
-    - file: "backend/tests/batch.test.js"
-      change_type: "created"
-      description: "Tes autentikasi dan role pada endpoint batch."
-  T003:
-    - file: "backend/src/services/bahanService.js"
-      change_type: "created"
-      description: "Query, kalkulasi stok, dan operasi bahan."
-  T004:
-    - file: "backend/src/controllers/bahanController.js"
-      change_type: "created"
-      description: "Validasi request dan handler endpoint bahan."
-    - file: "backend/src/routes/bahanRoutes.js"
-      change_type: "created"
-      description: "Route bahan dengan middleware autentikasi/role."
-    - file: "backend/src/app.js"
       change_type: "modified"
-      description: "Mount route bahan dan batch."
-  T005:
-    - file: "backend/tests/bahan.test.js"
-      change_type: "created"
-      description: "Tes endpoint daftar/detail/tulis bahan dan aturan satuan."
-  T006:
-    - file: "backend/src/services/batchService.js"
-      change_type: "created"
-      description: "Query batch dan pencatatan stok/mutasi atomik."
-  T007:
-    - file: "backend/src/controllers/batchController.js"
-      change_type: "created"
-      description: "Validasi request dan handler endpoint batch."
-    - file: "backend/src/routes/batchRoutes.js"
-      change_type: "created"
-      description: "Route batch dengan middleware autentikasi/role."
-    - file: "backend/src/app.js"
+      description: "Pastikan role yang tidak berhak menghasilkan respons 403 konsisten."
+    - file: "backend/src/middleware/errorHandler.js"
       change_type: "modified"
-      description: "Mount route batch pada API v1."
-  T008:
-    - file: "backend/tests/batch.test.js"
-      change_type: "created"
-      description: "Tes endpoint batch, role, filter, transaksi, dan rollback."
+      description: "Pastikan validasi dan konflik dipetakan ke 422/404/409."
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Tambahkan tes autentikasi, role, ownership, 404, dan 422."
 upstream_artifacts_consumed:
-  T001:
+  T020:
     - artifact: "docs/api/openapi.yaml"
-      used_for: "Role yang diizinkan dan respons 403."
+      used_for: "Status respons dan role endpoint pengajuan."
+    - artifact: "backend/src/app.js"
+      used_for: "Verifikasi mount route pada /api/v1/pengajuan."
     - artifact: "backend/README.md"
-      used_for: "Format error API dan aturan akses."
-  T002:
-    - artifact: "docs/perencanaan/PRD_LogistikLab.md"
-      used_for: "Aturan hak akses berbasis role."
-  T003:
-    - artifact: "docs/api/openapi.yaml"
-      used_for: "Filter, pagination, bentuk response, definisi stok tersedia."
-    - artifact: "backend/database/migrations/schema.sql"
-      used_for: "Kolom bahan/batch dan enum kategori."
-  T004:
-    - artifact: "docs/api/openapi.yaml"
-      used_for: "Path, payload, role, status code, dan response."
-  T005:
-    - artifact: "docs/api/openapi.yaml"
-      used_for: "Acceptance criteria endpoint bahan."
-  T006:
-    - artifact: "docs/api/openapi.yaml"
-      used_for: "Filter batch, kode batch, dan mutation stock-in."
-    - artifact: "backend/database/migrations/schema.sql"
-      used_for: "Tabel batch_bahan/mutasi_stok dan enum sumber internal."
-  T007:
-    - artifact: "docs/api/openapi.yaml"
-      used_for: "Path, role, dan kontrak request/response endpoint batch."
-  T008:
-    - artifact: "docs/perencanaan/PRD_LogistikLab.md"
-      used_for: "Aturan batch unik dan konsistensi pencatatan stok."
+      used_for: "Konvensi lapisan routes/controllers/services dan format respons."
 evidence_mapping:
-  T001:
-    - upstream: "docs/api/openapi.yaml#x-peran"
-      output: "backend/src/middleware/authorizeRoles.js"
-      evidence: "Tes 403 untuk role tidak diizinkan lulus."
-  T002:
-    - upstream: "docs/perencanaan/PRD_LogistikLab.md#FR-01"
-      output: "backend/tests/bahan.test.js; backend/tests/batch.test.js"
-      evidence: "Tes endpoint tanpa token dan dengan role yang tidak sesuai lulus."
-  T003:
-    - upstream: "docs/api/openapi.yaml#/bahan"
-      output: "backend/src/services/bahanService.js"
-      evidence: "Tes stok total/tersedia, pemetaan kategori, dan satuan lulus."
-  T004:
-    - upstream: "docs/api/openapi.yaml#/bahan"
-      output: "backend/src/controllers/bahanController.js; backend/src/routes/bahanRoutes.js"
-      evidence: "Tes endpoint bahan dengan Supertest lulus."
-  T005:
-    - upstream: "docs/api/openapi.yaml#/bahan"
-      output: "backend/tests/bahan.test.js"
-      evidence: "Tes endpoint bahan lulus."
-  T006:
-    - upstream: "docs/api/openapi.yaml#/batch"
-      output: "backend/src/services/batchService.js"
-      evidence: "Tes batch dan mutasi atomik/rollback lulus."
-  T007:
-    - upstream: "docs/api/openapi.yaml#/batch"
-      output: "backend/src/controllers/batchController.js; backend/src/routes/batchRoutes.js"
-      evidence: "Tes endpoint batch dengan Supertest lulus."
-  T008:
-    - upstream: "docs/api/openapi.yaml#/batch"
-      output: "backend/tests/batch.test.js"
-      evidence: "Tes filter, role, detail, transaksi, dan rollback lulus."
+  T020:
+    - upstream: "OpenAPI 401/403/404/409/422"
+      output: "middleware/errorHandler.js dan middleware autentikasi/role"
+      evidence: "45 tes backend lulus termasuk autentikasi, role, ownership, dan payload invalid."
 traceability:
-  - requirement: "FR-01"
-    plan_item: "1.1"
-    task: "T001"
-    files: ["backend/src/middleware/authorizeRoles.js"]
+  - requirement: "REQ-002"
+    plan_item: "5.1"
+    task: "T020"
+    files: ["backend/src/routes/pengajuanRoutes.js", "backend/src/middleware/errorHandler.js"]
     status: "completed"
-  - requirement: "NFR-02"
-    plan_item: "1.1"
-    task: "T002"
-    files: ["backend/tests/bahan.test.js", "backend/tests/batch.test.js"]
+  - requirement: "REQ-003"
+    plan_item: "5.1"
+    task: "T020"
+    files: ["backend/src/routes/pengajuanRoutes.js", "backend/tests/pengajuan.test.js"]
     status: "completed"
-  - requirement: "FR-02"
-    plan_item: "2.1, 3.1"
-    task: "T003, T004, T005, T006, T007, T008"
-    files: ["backend/src/services/bahanService.js", "backend/src/services/batchService.js"]
+  - requirement: "REQ-004"
+    plan_item: "5.1"
+    task: "T020"
+    files: ["backend/src/routes/pengajuanRoutes.js", "backend/src/services/pengajuanService.js"]
     status: "completed"
-  - requirement: "FR-04"
-    plan_item: "2.1"
-    task: "T003, T004, T005"
-    files: ["backend/src/services/bahanService.js", "backend/src/routes/bahanRoutes.js", "backend/tests/bahan.test.js"]
-    status: "completed"
-  - requirement: "NFR-06, BR-08"
-    plan_item: "2.1"
-    task: "T003, T005"
-    files: ["backend/src/services/bahanService.js", "backend/tests/bahan.test.js"]
-    status: "completed"
-  - requirement: "BR-07, NFR-03"
-    plan_item: "3.1"
-    task: "T006, T007, T008"
-    files: ["backend/src/services/batchService.js", "backend/tests/batch.test.js"]
+  - requirement: "REQ-005"
+    plan_item: "5.1"
+    task: "T020"
+    files: ["backend/src/middleware/authenticate.js", "backend/src/middleware/authorizeRoles.js", "backend/tests/pengajuan.test.js"]
     status: "completed"
 protocol_violation: false
 errors: []
-warnings:
-  - severity: INFO
-    message: "Tes dijalankan dengan mock pool; verifikasi integrasi pada MySQL hidup belum dilakukan."
+warnings: []
 test_results:
-  batch:
-    command: "cd backend; npm test"
-    passed: 28
+  T020:
+    command: "npm test"
+    passed: 45
     failed: 0
     skipped: 0
     failures: []
-endpoint_probes:
-  - method: GET
-    path: "/api/v1/bahan"
-    status: 200
-    result: "PASS (Supertest, mock database)"
-  - method: POST
-    path: "/api/v1/bahan"
-    status: 201
-    result: "PASS (Supertest, mock database)"
-  - method: GET
-    path: "/api/v1/bahan/{id_bahan}"
-    status: 200
-    result: "PASS (Supertest, mock database)"
-  - method: PUT
-    path: "/api/v1/bahan/{id_bahan}"
-    status: 200
-    result: "PASS (Supertest, mock database)"
-  - method: PATCH
-    path: "/api/v1/bahan/{id_bahan}/status"
-    status: 200
-    result: "PASS (Supertest, mock database)"
-  - method: GET
-    path: "/api/v1/batch"
-    status: 200
-    result: "PASS (Supertest, mock database)"
-  - method: POST
-    path: "/api/v1/batch"
-    status: 201
-    result: "PASS (Supertest, mock database)"
-  - method: GET
-    path: "/api/v1/batch/{id_batch}"
-    status: 200
-    result: "PASS (Supertest, mock database)"

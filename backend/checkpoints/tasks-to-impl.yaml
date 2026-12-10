@@ -1,256 +1,406 @@
 metadata:
   generated: "2026-12-10"
-  source_tasks: "backend/implementation-plan-auth-bahan-batch.md"
+  source_tasks: "backend/implementation-plan-pengajuan-verifikasi.md"
   last_updated: "2026-12-10"
 
 summary:
-  total_tasks: 8
-  completed_tasks: 8
+  total_tasks: 22
+  completed_tasks: 17
   in_progress_tasks: 0
-  pending_tasks: 0
-  completion_percentage: 100.0
+  pending_tasks: 5
+  completion_percentage: 77.3
 
 tasks:
   - task_id: "T001"
-    description: "Tambahkan middleware otorisasi role"
+    description: "Tambahkan Zod schema pengajuan, query daftar, dan verifikasi"
     status: "completed"
     implementation:
       files_changed:
-        - file: "backend/src/middleware/authorizeRoles.js"
+        - file: "backend/src/controllers/pengajuanController.js"
           changes:
-            - change_type: "added"
-              description: "Tolak pengguna yang tidak memiliki salah satu role yang diizinkan."
+            - change_type: "created"
+              description: "Schema dan handler kontrak pengajuan/verifikasi."
     verification:
-      build_passed: null
       test_results:
-        command: "cd backend; npm test"
-        passed: 28
+        command: "npx vitest run --pool=threads --maxWorkers=1 --no-file-parallelism"
+        passed: 35
         failed: 0
         skipped: 0
-        failures: []
-      notes: "Diuji melalui route bahan dan batch."
     upstream_trace:
       plan_item: "1.1"
-      requirements: ["FR-01", "NFR-02"]
-      full_trace: "FR-01,NFR-02 → 1.1 → T001 → authorizeRoles.js"
+      requirements: ["REQ-001", "REQ-002", "REQ-005", "REQ-007", "REQ-009"]
   - task_id: "T002"
-    description: "Uji autentikasi dan pembatasan role"
+    description: "Definisikan helper pemetaan respons pengajuan"
     status: "completed"
     implementation:
       files_changed:
-        - file: "backend/tests/bahan.test.js"
+        - file: "backend/src/services/pengajuanService.js"
           changes:
-            - change_type: "added"
-              description: "Uji akses tanpa token, role non-laboran, dan role yang diizinkan."
-        - file: "backend/tests/batch.test.js"
-          changes:
-            - change_type: "added"
-              description: "Uji akses laboran/kepala lab dan penolakan role yang tidak sesuai."
+            - change_type: "created"
+              description: "Pemetaan header/detail pengguna ke bentuk OpenAPI."
     verification:
-      build_passed: null
       test_results:
-        command: "cd backend; npm test"
-        passed: 28
+        command: "npx vitest run --pool=threads --maxWorkers=1 --no-file-parallelism"
+        passed: 35
         failed: 0
         skipped: 0
-        failures: []
-      notes: "Tes autentikasi register/login/logout yang ada tetap lulus."
     upstream_trace:
       plan_item: "1.1"
-      requirements: ["FR-01", "NFR-02"]
-      full_trace: "FR-01,NFR-02 → 1.1 → T002 → bahan.test.js,batch.test.js"
+      requirements: ["REQ-001", "REQ-002", "REQ-005"]
   - task_id: "T003"
-    description: "Implementasikan service bahan"
+    description: "Tambahkan route pengajuan dan mount pada app"
     status: "completed"
     implementation:
       files_changed:
-        - file: "backend/src/services/bahanService.js"
+        - file: "backend/src/routes/pengajuanRoutes.js"
           changes:
-            - change_type: "added"
-              description: "Implementasi query bahan, kalkulasi stok, normalisasi kategori, dan validasi satuan."
+            - change_type: "created"
+              description: "Route daftar/detail/pembuatan/pembatalan dengan middleware."
+        - file: "backend/src/app.js"
+          changes:
+            - change_type: "modified"
+              description: "Mount route pengajuan pada /api/v1/pengajuan."
     verification:
-      build_passed: null
       test_results:
-        command: "cd backend; npm test"
-        passed: 28
+        command: "npx vitest run --pool=threads --maxWorkers=1 --no-file-parallelism"
+        passed: 35
         failed: 0
         skipped: 0
-        failures: []
-      notes: ""
     upstream_trace:
-      plan_item: "2.1"
-      requirements: ["FR-02", "FR-04", "NFR-06", "BR-08"]
-      full_trace: "FR-02,FR-04,NFR-06,BR-08 → 2.1 → T003 → bahanService.js"
+      plan_item: "5.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-005"]
   - task_id: "T004"
-    description: "Implementasikan controller dan route bahan"
+    description: "Implementasikan query daftar berfilter dan ownership"
     status: "completed"
     implementation:
       files_changed:
-        - file: "backend/src/controllers/bahanController.js"
-          changes:
-            - change_type: "added"
-              description: "Validasi Zod dan handler endpoint bahan."
-        - file: "backend/src/routes/bahanRoutes.js"
-          changes:
-            - change_type: "added"
-              description: "Route bahan dengan autentikasi dan otorisasi laboran."
-        - file: "backend/src/app.js"
+        - file: "backend/src/services/pengajuanService.js"
           changes:
             - change_type: "modified"
-              description: "Mount route bahan dan batch pada API v1."
+              description: "Filter status/tanggal, pagination, pembatasan pemilik, dan bentuk data."
     verification:
-      build_passed: null
       test_results:
-        command: "cd backend; npm test"
-        passed: 28
+        command: "npx vitest run tests/pengajuan.test.js"
+        passed: 7
         failed: 0
         skipped: 0
-        failures: []
-      notes: ""
     upstream_trace:
       plan_item: "2.1"
-      requirements: ["FR-02", "FR-04", "NFR-06", "BR-08"]
-      full_trace: "FR-02,FR-04,NFR-06,BR-08 → 2.1 → T004 → bahanController.js,bahanRoutes.js,app.js"
+      requirements: ["REQ-001", "REQ-002", "REQ-004", "REQ-007", "REQ-008"]
   - task_id: "T005"
-    description: "Tambahkan tes endpoint bahan"
+    description: "Implementasikan endpoint GET daftar dan detail beserta ownership"
     status: "completed"
     implementation:
       files_changed:
-        - file: "backend/tests/bahan.test.js"
-          changes:
-            - change_type: "added"
-              description: "Uji daftar/detail, CRUD, filter, pagination, role, stok, validasi satuan, dan autentikasi."
-    verification:
-      build_passed: null
-      test_results:
-        command: "cd backend; npm test"
-        passed: 28
-        failed: 0
-        skipped: 0
-        failures: []
-      notes: ""
-    upstream_trace:
-      plan_item: "2.1"
-      requirements: ["FR-02", "FR-04", "NFR-06", "BR-08"]
-      full_trace: "FR-02,FR-04,NFR-06,BR-08 → 2.1 → T005 → bahan.test.js"
-  - task_id: "T006"
-    description: "Implementasikan service batch dengan transaksi"
-    status: "completed"
-    implementation:
-      files_changed:
-        - file: "backend/src/services/batchService.js"
-          changes:
-            - change_type: "added"
-              description: "Implementasi query/filter batch dan transaksi batch plus mutasi masuk."
-    verification:
-      build_passed: null
-      test_results:
-        command: "cd backend; npm test"
-        passed: 28
-        failed: 0
-        skipped: 0
-        failures: []
-      notes: ""
-    upstream_trace:
-      plan_item: "3.1"
-      requirements: ["FR-02", "BR-07", "NFR-03"]
-      full_trace: "FR-02,BR-07,NFR-03 → 3.1 → T006 → batchService.js"
-  - task_id: "T007"
-    description: "Implementasikan controller dan route batch"
-    status: "completed"
-    implementation:
-      files_changed:
-        - file: "backend/src/controllers/batchController.js"
-          changes:
-            - change_type: "added"
-              description: "Validasi Zod dan handler endpoint batch."
-        - file: "backend/src/routes/batchRoutes.js"
-          changes:
-            - change_type: "added"
-              description: "Route batch dengan autentikasi dan role laboran/kepala lab."
-        - file: "backend/src/app.js"
+        - file: "backend/src/controllers/pengajuanController.js"
           changes:
             - change_type: "modified"
-              description: "Mount route batch pada API v1."
+              description: "Handler GET daftar/detail."
+        - file: "backend/src/routes/pengajuanRoutes.js"
+          changes:
+            - change_type: "modified"
+              description: "Route GET dengan autentikasi dan role."
     verification:
-      build_passed: null
       test_results:
-        command: "cd backend; npm test"
-        passed: 28
+        command: "npx vitest run tests/pengajuan.test.js"
+        passed: 7
         failed: 0
         skipped: 0
-        failures: []
-      notes: ""
     upstream_trace:
-      plan_item: "3.1"
-      requirements: ["FR-02", "BR-07", "NFR-03"]
-      full_trace: "FR-02,BR-07,NFR-03 → 3.1 → T007 → batchController.js,batchRoutes.js,app.js"
-  - task_id: "T008"
-    description: "Tambahkan tes endpoint batch"
+      plan_item: "2.1"
+      requirements: ["REQ-001", "REQ-002", "REQ-004", "REQ-007", "REQ-008"]
+  - task_id: "T006"
+    description: "Implementasikan pembuatan pengajuan multi-item atomik"
     status: "completed"
     implementation:
       files_changed:
-        - file: "backend/tests/batch.test.js"
+        - file: "backend/src/services/pengajuanService.js"
           changes:
-            - change_type: "added"
-              description: "Uji daftar/detail, filter, role, pembuatan kode, transaksi, dan rollback."
+            - change_type: "modified"
+              description: "H-3, penguncian bahan, bahan aktif, insert header/detail, commit/rollback."
     verification:
-      build_passed: null
       test_results:
-        command: "cd backend; npm test"
-        passed: 28
+        command: "npx vitest run tests/pengajuan.test.js"
+        passed: 7
         failed: 0
         skipped: 0
-        failures: []
-      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-001", "REQ-002", "REQ-007"]
+  - task_id: "T007"
+    description: "Implementasikan controller POST pengajuan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/controllers/pengajuanController.js"
+          changes:
+            - change_type: "modified"
+              description: "Validasi Zod dan respons HTTP 201."
+    verification:
+      test_results:
+        command: "npx vitest run tests/pengajuan.test.js"
+        passed: 7
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-001", "REQ-005", "REQ-007"]
+  - task_id: "T008"
+    description: "Implementasikan pembatalan atomik"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/pengajuanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Penguncian, ownership, status diajukan, update dibatalkan, rollback."
+    verification:
+      test_results:
+        command: "npx vitest run tests/pengajuan.test.js"
+        passed: 7
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-004", "REQ-008"]
+  - task_id: "T009"
+    description: "Tambahkan endpoint POST pembatalan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/pengajuanRoutes.js"
+          changes:
+            - change_type: "modified"
+              description: "Route batal dengan role dosen_asisten."
+        - file: "backend/src/controllers/pengajuanController.js"
+          changes:
+            - change_type: "modified"
+              description: "Handler pembatalan dan respons HTTP."
+    verification:
+      test_results:
+        command: "npx vitest run tests/pengajuan.test.js"
+        passed: 7
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-004", "REQ-005", "REQ-008"]
+  - task_id: "T010"
+    description: "Implementasikan penguncian dan validasi verifikasi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/pengajuanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Kunci pengajuan/detail, batasi status diajukan, role Laboran, dan kecocokan detail."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 38
+        failed: 0
+        skipped: 0
     upstream_trace:
       plan_item: "3.1"
-      requirements: ["FR-02", "BR-07", "NFR-03"]
-      full_trace: "FR-02,BR-07,NFR-03 → 3.1 → T008 → batch.test.js"
+      requirements: ["REQ-003", "REQ-005"]
+  - task_id: "T011"
+    description: "Implementasikan validasi stok"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/pengajuanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Kunci batch bahan dan jumlahkan stok_sisa tanpa batch kedaluwarsa."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 38
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-003", "REQ-006"]
+  - task_id: "T012"
+    description: "Terapkan status dan keterangan verifikasi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/pengajuanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Validasi jumlah, keterangan wajib, dan status penuh/sebagian/ditolak."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 40
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "3.1,4.1"
+      requirements: ["REQ-003", "REQ-006", "REQ-009"]
+  - task_id: "T013"
+    description: "Perbarui data verifikasi atomik"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/pengajuanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Update detail/header, id_verifikator, commit/rollback dalam satu transaksi."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 40
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-003", "REQ-006", "REQ-009"]
+  - task_id: "T014"
+    description: "Tambahkan endpoint POST verifikasi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/controllers/pengajuanController.js"
+          changes:
+            - change_type: "modified"
+              description: "Tambah handler verifikasi dan pemanggilan service."
+        - file: "backend/src/routes/pengajuanRoutes.js"
+          changes:
+            - change_type: "modified"
+              description: "Tambah route POST dengan role Laboran."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 38
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "5.1"
+      requirements: ["REQ-003", "REQ-005"]
+  - task_id: "T018"
+    description: "Tambahkan tes hasil verifikasi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/pengajuan.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Tambahkan kontrak keterangan dan tes verifikasi penuh."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 40
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "3.1,4.1"
+      requirements: ["REQ-003", "REQ-009"]
+  - task_id: "T019"
+    description: "Tambahkan tes verifikasi dan rollback"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/pengajuan.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Tambahkan tes stok tidak cukup, status diproses, dan rollback."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 38
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "3.1,5.1"
+      requirements: ["REQ-003", "REQ-006"]
+  - task_id: "T020"
+    description: "Samakan kontrak dan respons"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/pengajuanRoutes.js"
+          changes:
+            - change_type: "modified"
+              description: "Route pemetaan role untuk daftar/detail/pembuatan/pembatalan/verifikasi."
+        - file: "backend/src/middleware/errorHandler.js"
+          changes:
+            - change_type: "modified"
+              description: "Format respons error 401/403/404/409/422 konsisten."
+        - file: "backend/tests/pengajuan.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Tes autentikasi, role, ownership, 404, dan 422."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 45
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "5.1"
+      requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-005"]
 
-pending_tasks: []
+pending_tasks:
+  - task_id: "T015"
+    description: "Tambahkan tes pembuatan pengajuan"
+    blocked_by: ["T006", "T007"]
+  - task_id: "T016"
+    description: "Tambahkan tes daftar/detail/ownership"
+    blocked_by: ["T005"]
+  - task_id: "T017"
+    description: "Tambahkan tes pembatalan"
+    blocked_by: ["T008", "T009"]
+  - task_id: "T021"
+    description: "Jalankan pengujian lintas fitur"
+    blocked_by: ["T020"]
+  - task_id: "T022"
+    description: "Uji konkurensi verifikasi"
+    blocked_by: ["T013"]
+
 untracked_changes: []
 
 traceability_chain:
-  - chain_id: "TRACE-AUTH"
-    requirement: "FR-01"
-    plan_phase: "Phase-1"
-    plan_item: "1.1"
-    tasks: ["T001", "T002"]
+  - chain_id: "TRACE-PENGAJUAN-STEP2"
+    requirement: "REQ-001,REQ-002,REQ-004,REQ-005,REQ-007,REQ-008"
+    plan_phase: "Phase-1, Phase-2, Phase-3"
+    plan_item: "1.1,2.1,5.1"
+    tasks: ["T003", "T004", "T005", "T006", "T007", "T008", "T009"]
     files:
+      - "backend/src/controllers/pengajuanController.js"
+      - "backend/src/services/pengajuanService.js"
+      - "backend/src/routes/pengajuanRoutes.js"
+      - "backend/src/app.js"
+      - "backend/tests/pengajuan.test.js"
+    status: "complete"
+  - chain_id: "TRACE-PENGAJUAN-STEP3"
+    requirement: "REQ-003,REQ-005,REQ-006,REQ-009"
+    plan_phase: "Phase-4"
+    plan_item: "3.1,4.1,5.1"
+    tasks: ["T010", "T011", "T012", "T013", "T014", "T018", "T019"]
+    files:
+      - "backend/src/controllers/pengajuanController.js"
+      - "backend/src/services/pengajuanService.js"
+      - "backend/src/routes/pengajuanRoutes.js"
+      - "backend/tests/pengajuan.test.js"
+    status: "complete"
+  - chain_id: "TRACE-PENGAJUAN-STEP5"
+    requirement: "REQ-002,REQ-003,REQ-004,REQ-005"
+    plan_phase: "Phase-5"
+    plan_item: "5.1"
+    tasks: ["T020"]
+    files:
+      - "backend/src/routes/pengajuanRoutes.js"
+      - "backend/src/middleware/authenticate.js"
       - "backend/src/middleware/authorizeRoles.js"
-      - "backend/tests/bahan.test.js"
-      - "backend/tests/batch.test.js"
-    status: "complete"
-  - chain_id: "TRACE-BAHAN"
-    requirement: "FR-02,FR-04,NFR-06,BR-08"
-    plan_phase: "Phase-2"
-    plan_item: "2.1"
-    tasks: ["T003", "T004", "T005"]
-    files:
-      - "backend/src/services/bahanService.js"
-      - "backend/src/controllers/bahanController.js"
-      - "backend/src/routes/bahanRoutes.js"
-      - "backend/src/app.js"
-      - "backend/tests/bahan.test.js"
-    status: "complete"
-  - chain_id: "TRACE-BATCH"
-    requirement: "FR-02,BR-07,NFR-03"
-    plan_phase: "Phase-3"
-    plan_item: "3.1"
-    tasks: ["T006", "T007", "T008"]
-    files:
-      - "backend/src/services/batchService.js"
-      - "backend/src/controllers/batchController.js"
-      - "backend/src/routes/batchRoutes.js"
-      - "backend/src/app.js"
-      - "backend/tests/batch.test.js"
+      - "backend/src/middleware/errorHandler.js"
+      - "backend/tests/pengajuan.test.js"
     status: "complete"
 
 validation:
   passed: true
   errors: []
   warnings:
-    - "Tidak dilakukan verifikasi terhadap server MySQL hidup; integrasi database diuji dengan mock pool."
-    - "Tidak ada build script di package.json; syntax JavaScript diperiksa dengan node --check."
+    - "MySQL hidup belum digunakan; pengujian transaksi masih memakai mock pool."
   blocking_issues: []
