@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/environment.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
 
 const app = express();
 const apiRouter = express.Router();
@@ -27,6 +28,7 @@ app.get('/health', (req, res) => {
 });
 
 app.use('/api/v1', apiRouter);
+apiRouter.use('/auth', authRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

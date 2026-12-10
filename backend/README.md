@@ -23,6 +23,7 @@ Gunakan satu sumber kebenaran untuk skema database. Jika nanti memilih ORM, sepa
 - Respons error: `{ "status": "error", "message": "...", "errors": ... }`
 - Tanggal: `YYYY-MM-DD`; timestamp: ISO 8601
 - Jangan mengubah path, nama field, atau bentuk respons tanpa memperbarui OpenAPI dan mengoordinasikannya dengan frontend.
+- Logout mencabut JWT yang sedang digunakan; tabel `auth_token_revocations` harus tersedia dari schema database. Untuk database yang sudah ada, jalankan migration `database/migrations/002_auth_token_revocations.sql`.
 
 Endpoint utama mencakup autentikasi, bahan, batch stok, pengajuan, penyerahan, pengembalian, penyesuaian stok, peringatan, mutasi, dan laporan. Lihat OpenAPI untuk daftar endpoint, role yang diizinkan, skema payload, serta kode respons.
 
