@@ -1,0 +1,1716 @@
+openapi: 3.0.3
+info:
+  title: LogistikLab API
+  version: 1.0.0
+  description: 'Kontrak API Sistem Permintaan Alat dan Bahan Habis Pakai Laboratorium.
+
+
+    Konvensi: base URL `/api/v1`; JWT di header `Authorization: Bearer <token>`; response sukses `{status,
+    data, meta?}`; response error `{status:''error'', message, errors?}`. Nama field mengikuti kolom ERD.
+    Tanggal `YYYY-MM-DD`, waktu ISO 8601.'
+servers:
+- url: http://localhost:3000/api/v1
+  description: Lokal
+security:
+- bearerAuth: []
+tags:
+- name: Autentikasi
+- name: Bahan
+- name: Batch
+- name: Pengajuan
+- name: Penyerahan
+- name: Stok
+- name: Peringatan
+- name: Laporan
+paths:
+  /auth/register:
+    post:
+      tags:
+      - Autentikasi
+      summary: Registrasi mandiri
+      x-peran: []
+      x-prioritas: Must (FR-01)
+      description: '**Peran:** publik. **Prioritas:** Must (FR-01).
+
+
+        Registrasi publik selalu membuat akun berperan `dosen_asisten`. Field `peran` tidak diterima dari
+        client. Akun `laboran` dan `kepala_lab` dibuat lewat seeder/database. Password disimpan ter-hash
+        (NFR-02). Username sudah dipakai -> 409.'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Akun dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Pengguna'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /auth/login:
+    post:
+      tags:
+      - Autentikasi
+      summary: Login
+      x-peran: []
+      x-prioritas: Must (FR-01)
+      description: '**Peran:** publik. **Prioritas:** Must (FR-01).'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/LoginData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /auth/logout:
+    post:
+      tags:
+      - Autentikasi
+      summary: Logout
+      x-peran:
+      - semua
+      x-prioritas: Must (FR-01)
+      description: '**Peran:** semua. **Prioritas:** Must (FR-01).'
+      responses:
+        '200':
+          description: Berhasil logout
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/me:
+    get:
+      tags:
+      - Autentikasi
+      summary: Data pengguna yang sedang login
+      x-peran:
+      - semua
+      x-prioritas: Must (FR-01)
+      description: '**Peran:** semua. **Prioritas:** Must (FR-01).'
+      responses:
+        '200':
+          description: Pengguna saat ini
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Pengguna'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /bahan:
+    get:
+      tags:
+      - Bahan
+      summary: Daftar bahan beserta stok
+      x-peran:
+      - semua
+      x-prioritas: Must (FR-02, FR-04)
+      description: '**Peran:** semua. **Prioritas:** Must (FR-02, FR-04).
+
+
+        `stok_tersedia` = jumlah `stok_sisa` dari batch yang BELUM kedaluwarsa. `stok_total` = seluruh
+        `stok_sisa` termasuk batch kedaluwarsa. Dosen/Asisten memakai endpoint ini sebagai tampilan ketersediaan
+        stok (hanya lihat).'
+      parameters:
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Cari nama bahan
+      - name: kategori
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - bahan
+          - alat
+      - name: status_aktif
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - &id002
+        $ref: '#/components/parameters/Page'
+      - &id003
+        $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Daftar bahan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Bahan'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    post:
+      tags:
+      - Bahan
+      summary: Tambah bahan baru
+      x-peran:
+      - laboran
+      x-prioritas: Must (FR-02)
+      description: '**Peran:** laboran. **Prioritas:** Must (FR-02).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BahanInput'
+      responses:
+        '201':
+          description: Bahan dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Bahan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /bahan/{id_bahan}:
+    get:
+      tags:
+      - Bahan
+      summary: Detail bahan
+      x-peran:
+      - semua
+      x-prioritas: Must (FR-02)
+      description: '**Peran:** semua. **Prioritas:** Must (FR-02).'
+      parameters:
+      - &id001
+        $ref: '#/components/parameters/IdBahanPath'
+      responses:
+        '200':
+          description: Detail bahan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Bahan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags:
+      - Bahan
+      summary: Ubah data bahan
+      x-peran:
+      - laboran
+      x-prioritas: Must (FR-02)
+      description: '**Peran:** laboran. **Prioritas:** Must (FR-02).
+
+
+        `satuan` tidak dapat diubah bila bahan sudah punya batch (NFR-06) -> 422.'
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BahanInput'
+      responses:
+        '200':
+          description: Bahan diubah
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Bahan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /bahan/{id_bahan}/status:
+    patch:
+      tags:
+      - Bahan
+      summary: Aktifkan / nonaktifkan bahan
+      x-peran:
+      - laboran
+      x-prioritas: Must (FR-02)
+      description: '**Peran:** laboran. **Prioritas:** Must (FR-02).'
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status_aktif
+              properties:
+                status_aktif:
+                  type: boolean
+      responses:
+        '200':
+          description: Status diubah
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Bahan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /batch:
+    get:
+      tags:
+      - Batch
+      summary: Daftar batch bahan
+      x-peran:
+      - laboran
+      - kepala_lab
+      x-prioritas: Must (FR-02, FR-07)
+      description: '**Peran:** laboran, kepala_lab. **Prioritas:** Must (FR-02, FR-07).'
+      parameters:
+      - name: id_bahan
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: status_kedaluwarsa
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: &id010
+          - sudah_kedaluwarsa
+          - mendekati
+          - aman
+          - tanpa_kedaluwarsa
+      - name: masih_ada_stok
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: Daftar batch
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Batch'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Batch
+      summary: Catat stok masuk (batch baru)
+      x-peran:
+      - laboran
+      x-prioritas: Must (FR-02)
+      description: '**Peran:** laboran. **Prioritas:** Must (FR-02).
+
+
+        `kode_batch` dibuat otomatis oleh backend dan unik. `stok_sisa` awal = `jumlah_awal`. Backend
+        otomatis mencatat mutasi `masuk` dengan sumber `batch_baru`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchInput'
+      responses:
+        '201':
+          description: Batch dibuat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Batch'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /batch/{id_batch}:
+    get:
+      tags:
+      - Batch
+      summary: Detail batch
+      x-peran:
+      - laboran
+      - kepala_lab
+      x-prioritas: Must (FR-02)
+      description: '**Peran:** laboran, kepala_lab. **Prioritas:** Must (FR-02).'
+      parameters:
+      - $ref: '#/components/parameters/IdBatchPath'
+      responses:
+        '200':
+          description: Detail batch
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Batch'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pengajuan:
+    get:
+      tags:
+      - Pengajuan
+      summary: Daftar pengajuan (status dan riwayat)
+      x-peran:
+      - dosen_asisten
+      - laboran
+      x-prioritas: Must (FR-09), Could (FR-10)
+      description: '**Peran:** dosen_asisten, laboran. **Prioritas:** Must (FR-09), Could (FR-10).
+
+
+        dosen_asisten hanya melihat pengajuan miliknya. laboran melihat semua.'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum: &id012
+          - diajukan
+          - disetujui
+          - disetujui_sebagian
+          - ditolak
+          - diserahkan
+          - dibatalkan
+      - name: tanggal_praktikum_dari
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: tanggal_praktikum_sampai
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: Daftar pengajuan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Pengajuan'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Pengajuan
+      summary: Buat pengajuan bahan
+      x-peran:
+      - dosen_asisten
+      x-prioritas: Must (FR-03)
+      description: '**Peran:** dosen_asisten. **Prioritas:** Must (FR-03).
+
+
+        Aturan (422 bila dilanggar): `tanggal_praktikum` minimal H-3 dari tanggal pengajuan; `detail`
+        minimal 1 item tanpa `id_bahan` ganda; `jumlah_diminta` > 0; bahan harus aktif.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PengajuanInput'
+      responses:
+        '201':
+          description: Pengajuan dibuat dengan status diajukan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Pengajuan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /pengajuan/{id_pengajuan}:
+    get:
+      tags:
+      - Pengajuan
+      summary: Detail pengajuan
+      x-peran:
+      - dosen_asisten (pemilik)
+      - laboran
+      x-prioritas: Must (FR-09)
+      description: '**Peran:** dosen_asisten (pemilik), laboran. **Prioritas:** Must (FR-09).'
+      parameters:
+      - &id004
+        $ref: '#/components/parameters/IdPengajuanPath'
+      responses:
+        '200':
+          description: Detail pengajuan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Pengajuan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pengajuan/{id_pengajuan}/verifikasi:
+    post:
+      tags:
+      - Pengajuan
+      summary: Verifikasi pengajuan
+      x-peran:
+      - laboran
+      x-prioritas: Must (FR-15)
+      description: '**Peran:** laboran. **Prioritas:** Must (FR-15).
+
+
+        Hanya pengajuan berstatus `diajukan` (selain itu 409). `disetujui`: semua `jumlah_disetujui` =
+        `jumlah_diminta`. `disetujui_sebagian`: `keterangan` wajib dan minimal satu item kurang dari diminta.
+        `ditolak`: `keterangan` wajib dan semua `jumlah_disetujui` = 0. `jumlah_disetujui` tidak boleh
+        melebihi `stok_tersedia` bahan. `id_verifikator` diisi dari pengguna yang login.'
+      parameters:
+      - *id004
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerifikasiInput'
+      responses:
+        '200':
+          description: Pengajuan terverifikasi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Pengajuan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /pengajuan/{id_pengajuan}/batal:
+    post:
+      tags:
+      - Pengajuan
+      summary: Batalkan pengajuan
+      x-peran:
+      - dosen_asisten (pemilik)
+      x-prioritas: Should (FR-12)
+      description: '**Peran:** dosen_asisten (pemilik). **Prioritas:** Should (FR-12).
+
+
+        Hanya saat status `diajukan`. Selain itu 409 `Pengajuan tidak dapat dibatalkan`.'
+      parameters:
+      - *id004
+      responses:
+        '200':
+          description: Pengajuan dibatalkan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Pengajuan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /pengajuan/{id_pengajuan}/rencana-penyerahan:
+    get:
+      tags:
+      - Penyerahan
+      summary: Pratinjau alokasi batch (FEFO)
+      x-peran:
+      - laboran
+      x-prioritas: Must (FR-05)
+      description: '**Peran:** laboran. **Prioritas:** Must (FR-05).
+
+
+        Tidak mengubah stok. Pengajuan harus `disetujui` atau `disetujui_sebagian`. Batch dipilih dari
+        yang paling cepat kedaluwarsa dan batch kedaluwarsa dilewati.'
+      parameters:
+      - *id004
+      responses:
+        '200':
+          description: Rencana penyerahan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/RencanaPenyerahan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /pengajuan/{id_pengajuan}/penyerahan:
+    post:
+      tags:
+      - Penyerahan
+      summary: Konfirmasi penyerahan multi-item
+      x-peran:
+      - laboran
+      x-prioritas: Must (FR-05)
+      description: '**Peran:** laboran. **Prioritas:** Must (FR-05).
+
+
+        Tanpa body. Dalam satu transaksi database: hitung ulang alokasi FEFO, kurangi `stok_sisa` batch,
+        buat `penyerahan` + `detail_penyerahan`, catat mutasi `keluar` (sumber `penyerahan`), ubah status
+        pengajuan menjadi `diserahkan`. Bila stok tidak lagi cukup -> 409 dan tidak ada perubahan (NFR-03).'
+      parameters:
+      - *id004
+      responses:
+        '201':
+          description: Penyerahan tercatat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Penyerahan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /penyerahan/{id_penyerahan}:
+    get:
+      tags:
+      - Penyerahan
+      summary: Detail penyerahan
+      x-peran:
+      - laboran
+      - dosen_asisten (pemilik pengajuan)
+      x-prioritas: Must (FR-05, NFR-07)
+      description: '**Peran:** laboran, dosen_asisten (pemilik pengajuan). **Prioritas:** Must (FR-05,
+        NFR-07).'
+      parameters:
+      - $ref: '#/components/parameters/IdPenyerahanPath'
+      responses:
+        '200':
+          description: Detail penyerahan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Penyerahan'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pengembalian:
+    get:
+      tags:
+      - Stok
+      summary: Daftar pengembalian
+      x-peran:
+      - laboran
+      x-prioritas: Could (FR-14)
+      description: '**Peran:** laboran. **Prioritas:** Could (FR-14).'
+      parameters:
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: Daftar pengembalian
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Pengembalian'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Stok
+      summary: Catat pengembalian bahan tidak terpakai
+      x-peran:
+      - laboran
+      x-prioritas: Could (FR-14)
+      description: '**Peran:** laboran. **Prioritas:** Could (FR-14).
+
+
+        Total pengembalian per `id_detail_penyerahan` tidak boleh melebihi `jumlah_diserahkan` (422).
+        Stok kembali ke batch asal dan mutasi `masuk` (sumber `pengembalian`) dicatat.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PengembalianInput'
+      responses:
+        '201':
+          description: Pengembalian tercatat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Pengembalian'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /penyesuaian-stok:
+    get:
+      tags:
+      - Stok
+      summary: Daftar penyesuaian stok
+      x-peran:
+      - laboran
+      - kepala_lab
+      x-prioritas: Should (FR-13)
+      description: '**Peran:** laboran, kepala_lab. **Prioritas:** Should (FR-13).'
+      parameters:
+      - name: id_batch
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: jenis
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - tambah
+          - kurang
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: Daftar penyesuaian
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Penyesuaian'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags:
+      - Stok
+      summary: Catat penyesuaian stok pada batch
+      x-peran:
+      - laboran
+      x-prioritas: Should (FR-13)
+      description: '**Peran:** laboran. **Prioritas:** Should (FR-13).
+
+
+        `alasan` wajib. Pengurangan yang membuat `stok_sisa` negatif -> 422 (NFR-03). Mutasi `masuk`/`keluar`
+        dengan sumber `penyesuaian` dicatat sesuai `jenis`.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PenyesuaianInput'
+      responses:
+        '201':
+          description: Penyesuaian tercatat
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/Penyesuaian'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
+  /peringatan/stok-menipis:
+    get:
+      tags:
+      - Peringatan
+      summary: Bahan dengan stok menipis
+      x-peran:
+      - kepala_lab
+      - laboran
+      x-prioritas: Must (FR-06)
+      description: '**Peran:** kepala_lab, laboran. **Prioritas:** Must (FR-06).
+
+
+        Kondisi: `stok_tersedia` <= `batas_minimum`. `stok_tersedia` tidak menghitung batch kedaluwarsa.
+        Hanya bahan aktif. Frontend cukup polling endpoint ini sebagai notifikasi.'
+      responses:
+        '200':
+          description: Daftar stok menipis
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StokMenipis'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /peringatan/kedaluwarsa:
+    get:
+      tags:
+      - Peringatan
+      summary: Batch menurut status kedaluwarsa
+      x-peran:
+      - laboran
+      x-prioritas: Should (FR-07)
+      description: '**Peran:** laboran. **Prioritas:** Should (FR-07).
+
+
+        Hanya batch dengan `stok_sisa` > 0. `mendekati` = kedaluwarsa dalam <= 30 hari.'
+      responses:
+        '200':
+          description: Pengelompokan kedaluwarsa
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/PeringatanKedaluwarsa'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /mutasi:
+    get:
+      tags:
+      - Laporan
+      summary: Log mutasi stok
+      x-peran:
+      - laboran
+      - kepala_lab
+      x-prioritas: Must (FR-08, NFR-07)
+      description: '**Peran:** laboran, kepala_lab. **Prioritas:** Must (FR-08, NFR-07).'
+      parameters:
+      - name: id_bahan
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: id_batch
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: jenis_mutasi
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - masuk
+          - keluar
+      - name: sumber
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - batch_baru
+          - penyerahan
+          - pengembalian
+          - penyesuaian
+      - name: tanggal_dari
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: tanggal_sampai
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - *id002
+      - *id003
+      responses:
+        '200':
+          description: Daftar mutasi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Mutasi'
+                  meta:
+                    $ref: '#/components/schemas/Meta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /laporan/mutasi:
+    get:
+      tags:
+      - Laporan
+      summary: Laporan mutasi per semester
+      x-peran:
+      - kepala_lab
+      x-prioritas: Must (FR-08)
+      description: '**Peran:** kepala_lab. **Prioritas:** Must (FR-08).
+
+
+        `stok_akhir = stok_awal + total_masuk - total_keluar`. `stok_awal` dihitung dari seluruh mutasi
+        sebelum `tanggal_mulai` semester.'
+      parameters:
+      - &id005
+        name: tahun_ajaran
+        in: query
+        required: true
+        schema:
+          type: string
+          pattern: ^\d{4}/\d{4}$
+          example: 2026/2027
+        description: Tahun ajaran, mis. 2026/2027
+      - &id006
+        name: semester
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - ganjil
+          - genap
+        description: ganjil = 1 Agustus tahun pertama s.d. 31 Januari tahun kedua. genap = 1 Februari
+          s.d. 31 Juli tahun kedua.
+      responses:
+        '200':
+          description: Laporan mutasi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    $ref: '#/components/schemas/LaporanMutasi'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /laporan/mutasi/export:
+    get:
+      tags:
+      - Laporan
+      summary: Ekspor laporan mutasi
+      x-peran:
+      - kepala_lab
+      x-prioritas: Could (FR-11)
+      description: '**Peran:** kepala_lab. **Prioritas:** Could (FR-11).
+
+
+        Data sama dengan `GET /laporan/mutasi`.'
+      parameters:
+      - *id005
+      - *id006
+      - name: format
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+      responses:
+        '200':
+          description: File laporan
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    Limit:
+      name: limit
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    IdBahanPath:
+      name: id_bahan
+      in: path
+      required: true
+      schema: &id007
+        type: integer
+    IdBatchPath:
+      name: id_batch
+      in: path
+      required: true
+      schema: *id007
+    IdPengajuanPath:
+      name: id_pengajuan
+      in: path
+      required: true
+      schema: *id007
+    IdPenyerahanPath:
+      name: id_penyerahan
+      in: path
+      required: true
+      schema: *id007
+  responses:
+    BadRequest:
+      description: Request tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            message: Parameter tidak valid
+    Unauthorized:
+      description: Belum login atau token tidak valid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            message: Token tidak valid atau kedaluwarsa
+    Forbidden:
+      description: Peran tidak berhak
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            message: Anda tidak berhak mengakses fitur ini
+    NotFound:
+      description: Data tidak ditemukan
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            message: Data tidak ditemukan
+    Conflict:
+      description: Konflik status atau stok
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            message: Status pengajuan tidak sesuai
+    Unprocessable:
+      description: Validasi atau aturan bisnis gagal
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            status: error
+            message: Validasi gagal
+  schemas:
+    Meta:
+      type: object
+      properties:
+        page: *id007
+        limit: *id007
+        total: *id007
+    Error:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message: &id008
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: *id008
+              message: *id008
+    Pengguna:
+      type: object
+      properties:
+        id_pengguna: *id007
+        nama: *id008
+        username: *id008
+        peran:
+          type: string
+          enum:
+          - dosen_asisten
+          - laboran
+          - kepala_lab
+    PenggunaRingkas:
+      type: object
+      properties:
+        id_pengguna: *id007
+        nama: *id008
+    RegisterRequest:
+      type: object
+      properties:
+        nama:
+          type: string
+          maxLength: 100
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: ^[a-zA-Z0-9_.]+$
+        password:
+          type: string
+          minLength: 8
+          maxLength: 72
+      required:
+      - nama
+      - username
+      - password
+    LoginRequest:
+      type: object
+      properties:
+        username: *id008
+        password: *id008
+      required:
+      - username
+      - password
+    LoginData:
+      type: object
+      properties:
+        token: *id008
+        pengguna:
+          $ref: '#/components/schemas/Pengguna'
+    BahanRingkas:
+      type: object
+      properties:
+        id_bahan: *id007
+        nama_bahan: *id008
+        satuan: *id008
+    Bahan:
+      type: object
+      properties:
+        id_bahan: *id007
+        nama_bahan: *id008
+        kategori:
+          type: string
+          enum:
+          - bahan
+          - alat
+        satuan: *id008
+        batas_minimum: &id009
+          type: number
+        status_aktif:
+          type: boolean
+        lokasi_simpan: *id008
+        stok_total: *id009
+        stok_tersedia: *id009
+    BahanInput:
+      type: object
+      properties:
+        nama_bahan:
+          type: string
+          maxLength: 100
+        kategori:
+          type: string
+          enum:
+          - bahan
+          - alat
+        satuan:
+          type: string
+          maxLength: 20
+        batas_minimum:
+          type: number
+          minimum: 0
+        lokasi_simpan:
+          type: string
+          maxLength: 100
+      required:
+      - nama_bahan
+      - kategori
+      - satuan
+      - batas_minimum
+      - lokasi_simpan
+    Batch:
+      type: object
+      properties:
+        id_batch: *id007
+        kode_batch:
+          type: string
+          example: BTH-20261201-001
+        id_bahan: *id007
+        nama_bahan: *id008
+        satuan: *id008
+        jumlah_awal: *id009
+        stok_sisa: *id009
+        tanggal_masuk: &id011
+          type: string
+          format: date
+        tanggal_kedaluwarsa:
+          type: string
+          format: date
+          nullable: true
+        status_kedaluwarsa:
+          type: string
+          enum: *id010
+        id_pengguna: *id007
+    BatchInput:
+      type: object
+      properties:
+        id_bahan: *id007
+        jumlah_awal:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        tanggal_masuk: *id011
+        tanggal_kedaluwarsa:
+          type: string
+          format: date
+          nullable: true
+      required:
+      - id_bahan
+      - jumlah_awal
+      - tanggal_masuk
+    DetailPengajuan:
+      type: object
+      properties:
+        id_detail_pengajuan: *id007
+        bahan:
+          $ref: '#/components/schemas/BahanRingkas'
+        jumlah_diminta: *id009
+        jumlah_disetujui:
+          type: number
+          nullable: true
+    Pengajuan:
+      type: object
+      properties:
+        id_pengajuan: *id007
+        mata_praktikum: *id008
+        tanggal_praktikum: *id011
+        tanggal_pengajuan: *id011
+        status:
+          type: string
+          enum: *id012
+        keterangan:
+          type: string
+          nullable: true
+        pengaju:
+          $ref: '#/components/schemas/PenggunaRingkas'
+        verifikator:
+          allOf:
+          - $ref: '#/components/schemas/PenggunaRingkas'
+          nullable: true
+        detail:
+          type: array
+          items:
+            $ref: '#/components/schemas/DetailPengajuan'
+    PengajuanInput:
+      type: object
+      properties:
+        mata_praktikum:
+          type: string
+          maxLength: 100
+        tanggal_praktikum: *id011
+        detail:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              id_bahan: *id007
+              jumlah_diminta:
+                type: number
+                exclusiveMinimum: true
+                minimum: 0
+            required:
+            - id_bahan
+            - jumlah_diminta
+      required:
+      - mata_praktikum
+      - tanggal_praktikum
+      - detail
+    VerifikasiInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - disetujui
+          - disetujui_sebagian
+          - ditolak
+        keterangan:
+          type: string
+          nullable: true
+        detail:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              id_detail_pengajuan: *id007
+              jumlah_disetujui:
+                type: number
+                minimum: 0
+            required:
+            - id_detail_pengajuan
+            - jumlah_disetujui
+      required:
+      - status
+      - detail
+    RencanaPenyerahan:
+      type: object
+      properties:
+        id_pengajuan: *id007
+        item:
+          type: array
+          items:
+            type: object
+            properties:
+              id_detail_pengajuan: *id007
+              bahan:
+                $ref: '#/components/schemas/BahanRingkas'
+              jumlah_disetujui: *id009
+              alokasi:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id_batch: *id007
+                    kode_batch: *id008
+                    tanggal_kedaluwarsa:
+                      type: string
+                      format: date
+                      nullable: true
+                    lokasi_simpan: *id008
+                    jumlah_ambil: *id009
+    Penyerahan:
+      type: object
+      properties:
+        id_penyerahan: *id007
+        id_pengajuan: *id007
+        waktu_penyerahan: &id013
+          type: string
+          format: date-time
+        petugas:
+          $ref: '#/components/schemas/PenggunaRingkas'
+        detail:
+          type: array
+          items:
+            type: object
+            properties:
+              id_detail_penyerahan: *id007
+              id_detail_pengajuan: *id007
+              id_batch: *id007
+              kode_batch: *id008
+              jumlah_diserahkan: *id009
+    PengembalianInput:
+      type: object
+      properties:
+        items:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            properties:
+              id_detail_penyerahan: *id007
+              jumlah_sisa:
+                type: number
+                exclusiveMinimum: true
+                minimum: 0
+            required:
+            - id_detail_penyerahan
+            - jumlah_sisa
+      required:
+      - items
+    Pengembalian:
+      type: object
+      properties:
+        id_pengembalian: *id007
+        id_detail_penyerahan: *id007
+        id_batch: *id007
+        kode_batch: *id008
+        jumlah_sisa: *id009
+        waktu_pengembalian: *id013
+    PenyesuaianInput:
+      type: object
+      properties:
+        id_batch: *id007
+        jenis:
+          type: string
+          enum:
+          - tambah
+          - kurang
+        jumlah:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        alasan:
+          type: string
+          minLength: 3
+          maxLength: 100
+      required:
+      - id_batch
+      - jenis
+      - jumlah
+      - alasan
+    Penyesuaian:
+      type: object
+      properties:
+        id_kelola: *id007
+        id_batch: *id007
+        kode_batch: *id008
+        jenis:
+          type: string
+          enum:
+          - tambah
+          - kurang
+        jumlah: *id009
+        alasan: *id008
+        waktu_kelola: *id013
+        stok_sisa_baru: *id009
+        pengguna:
+          $ref: '#/components/schemas/PenggunaRingkas'
+    StokMenipis:
+      type: object
+      properties:
+        id_bahan: *id007
+        nama_bahan: *id008
+        satuan: *id008
+        stok_tersedia: *id009
+        batas_minimum: *id009
+    BatchKedaluwarsa:
+      type: object
+      properties:
+        id_batch: *id007
+        kode_batch: *id008
+        id_bahan: *id007
+        nama_bahan: *id008
+        stok_sisa: *id009
+        tanggal_kedaluwarsa: *id011
+        hari_tersisa: *id007
+    PeringatanKedaluwarsa:
+      type: object
+      properties:
+        sudah_kedaluwarsa:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchKedaluwarsa'
+        mendekati:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchKedaluwarsa'
+        aman:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchKedaluwarsa'
+    Mutasi:
+      type: object
+      properties:
+        id_mutasi: *id007
+        id_batch: *id007
+        kode_batch: *id008
+        nama_bahan: *id008
+        jenis_mutasi:
+          type: string
+          enum:
+          - masuk
+          - keluar
+        sumber:
+          type: string
+          enum:
+          - batch_baru
+          - penyerahan
+          - pengembalian
+          - penyesuaian
+        jumlah: *id009
+        waktu_mutasi: *id013
+        pengguna:
+          $ref: '#/components/schemas/PenggunaRingkas'
+    LaporanMutasi:
+      type: object
+      properties:
+        periode:
+          type: object
+          properties:
+            tahun_ajaran: *id008
+            semester:
+              type: string
+              enum:
+              - ganjil
+              - genap
+            tanggal_mulai: *id011
+            tanggal_selesai: *id011
+        item:
+          type: array
+          items:
+            type: object
+            properties:
+              id_bahan: *id007
+              nama_bahan: *id008
+              satuan: *id008
+              stok_awal: *id009
+              total_masuk: *id009
+              total_keluar: *id009
+              stok_akhir: *id009
+              rincian_masuk:
+                type: object
+                properties:
+                  batch_baru: *id009
+                  pengembalian: *id009
+                  penyesuaian: *id009
+              rincian_keluar:
+                type: object
+                properties:
+                  penyerahan: *id009
+                  penyesuaian: *id009
