@@ -1,0 +1,73 @@
+metadata:
+  generated: "2026-12-10"
+  source_plan: "backend/implementation-plan-auth-bahan-batch.md"
+  target_tasks: "Tahapan dan Task di dalam backend/implementation-plan-auth-bahan-batch.md"
+
+summary:
+  total_plan_items: 3
+  covered_plan_items: 3
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 8
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Fondasi autentikasi dan role"
+    items:
+      - item_id: "1.1"
+        description: "Tambahkan middleware role dan tegakkan akses berdasarkan pengguna terautentikasi"
+        tasks:
+          - task_id: "T001"
+            description: "Tambahkan middleware otorisasi role"
+          - task_id: "T002"
+            description: "Uji autentikasi dan pembatasan role"
+        notes: ""
+  - phase_id: "Phase-2"
+    phase_name: "Master bahan"
+    items:
+      - item_id: "2.1"
+        description: "Implementasikan endpoint master bahan"
+        tasks:
+          - task_id: "T003"
+            description: "Implementasikan service bahan"
+          - task_id: "T004"
+            description: "Implementasikan controller dan route bahan"
+          - task_id: "T005"
+            description: "Tambahkan tes endpoint bahan"
+        notes: ""
+  - phase_id: "Phase-3"
+    phase_name: "Batch stok"
+    items:
+      - item_id: "3.1"
+        description: "Implementasikan endpoint batch stok dan pencatatan mutasi"
+        tasks:
+          - task_id: "T006"
+            description: "Implementasikan service batch dengan transaksi"
+          - task_id: "T007"
+            description: "Implementasikan controller dan route batch"
+          - task_id: "T008"
+            description: "Tambahkan tes endpoint batch"
+        notes: ""
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["FR-01", "NFR-02"]
+    tasks: ["T001", "T002"]
+    full_trace: "FR-01,NFR-02 → 1.1 → T001,T002"
+  - plan_item: "2.1"
+    source_requirements: ["FR-02", "FR-04", "NFR-06", "BR-08"]
+    tasks: ["T003", "T004", "T005"]
+    full_trace: "FR-02,FR-04,NFR-06,BR-08 → 2.1 → T003,T004,T005"
+  - plan_item: "3.1"
+    source_requirements: ["FR-02", "BR-07", "NFR-03"]
+    tasks: ["T006", "T007", "T008"]
+    full_trace: "FR-02,BR-07,NFR-03 → 3.1 → T006,T007,T008"
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
