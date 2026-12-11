@@ -11,6 +11,7 @@ import penyerahanRoutes from './routes/penyerahanRoutes.js';
 import peringatanRoutes from './routes/peringatanRoutes.js';
 import laporanRoutes from './routes/laporanRoutes.js';
 import mutasiRoutes from './routes/mutasiRoutes.js';
+import stokRoutes from './routes/stokRoutes.js';
 
 const app = express();
 const apiRouter = express.Router();
@@ -43,6 +44,7 @@ apiRouter.use('/penyerahan', penyerahanRoutes);
 apiRouter.use('/peringatan', peringatanRoutes);
 apiRouter.use('/laporan', laporanRoutes);
 apiRouter.use('/mutasi', mutasiRoutes);
+apiRouter.use('/', stokRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

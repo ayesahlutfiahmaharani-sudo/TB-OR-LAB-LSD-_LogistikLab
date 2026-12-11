@@ -106,7 +106,17 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev
 ```
 
-Server melayani API pada `http://localhost:3000/api/v1`; endpoint pemeriksaan awal tersedia di `http://localhost:3000/health`. `npm start` menjalankan server tanpa mode watch, sedangkan `npm test` menjalankan tes Vitest. Pastikan MySQL aktif dan database sudah dibuat sebelum menjalankan server.
+Server melayani API pada `http://localhost:3000/api/v1`; endpoint pemeriksaan awal tersedia di `http://localhost:3000/health`. `npm start` menjalankan server tanpa mode watch, sedangkan `npm test` menjalankan unit/contract test.
+
+Tes integrasi MySQL nyata dijalankan terpisah pada database khusus yang namanya berakhiran `_test` dan sudah memiliki schema:
+
+```powershell
+$env:DB_NAME = 'logistiklab_test'
+npm run test:integration
+Remove-Item Env:\DB_NAME
+```
+
+Tes akan menolak berjalan bila nama database tidak berakhiran `_test`, agar fixture tidak masuk ke database pengembangan atau produksi. Pastikan MySQL aktif dan database sudah dibuat sebelum menjalankan server atau tes integrasi.
 
 ## 8. Kriteria selesai untuk setiap fitur
 

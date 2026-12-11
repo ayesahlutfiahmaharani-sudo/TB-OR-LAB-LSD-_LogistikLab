@@ -1,0 +1,63 @@
+batch_id: "should-could-step6"
+plan_item: "6.1"
+tasks:
+  - id: "T019"
+    status: "implemented"
+  - id: "T020"
+    status: "implemented"
+  - id: "T021"
+    status: "implemented"
+  - id: "T022"
+    status: "implemented"
+  - id: "T023"
+    status: "implemented"
+  - id: "T024"
+    status: "implemented"
+
+required_endpoints:
+  - method: GET
+    path: /api/v1/laporan/mutasi/export
+    source: docs/api/openapi.yaml
+    status: implemented
+
+modified_files:
+  - "backend/package.json"
+  - "backend/package-lock.json"
+  - "backend/src/utils/laporanExport.js"
+  - "backend/src/controllers/laporanController.js"
+  - "backend/src/routes/laporanRoutes.js"
+  - "backend/tests/laporan.test.js"
+  - "backend/implementation-plan-should-could.md"
+
+test_result:
+  status: "passed"
+  targeted_passed: 16
+  full_suite_passed: 113
+  failed: 0
+  skipped: 0
+  commands:
+    - "npm run build"
+    - "npm test -- --maxWorkers=1"
+
+endpoint_probes:
+  - method: GET
+    path: /api/v1/laporan/mutasi/export
+    status: 200
+    result: PASS
+    note: "XLSX dan PDF menghasilkan response binary untuk Kepala Lab."
+  - method: GET
+    path: /api/v1/laporan/mutasi/export
+    status: 422
+    result: PASS
+  - method: GET
+    path: /api/v1/laporan/mutasi/export
+    status: 403
+    result: PASS
+  - method: GET
+    path: /api/v1/laporan/mutasi/export
+    status: 401
+    result: PASS
+
+warnings:
+  - severity: LOW
+    message: "npm install mencatat vulnerability advisory pada dependency transitive; tidak dilakukan audit fix karena dapat mengubah versi tanpa evaluasi."

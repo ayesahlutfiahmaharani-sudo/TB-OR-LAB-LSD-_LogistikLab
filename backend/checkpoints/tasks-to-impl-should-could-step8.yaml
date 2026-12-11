@@ -1,0 +1,39 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-should-could.md"
+  target_batch: "should-could-step8"
+
+summary:
+  total_tasks: 3
+  implemented_tasks: 2
+  blocked_tasks: 1
+  missing_tasks: 0
+  coverage_percentage: 66.7
+
+mapping:
+  - task_id: "T030"
+    status: "implemented"
+    evidence:
+      - "backend/tests/peringatan.test.js"
+      - "backend/tests/pengajuan.test.js"
+      - "backend/tests/stok.test.js"
+      - "backend/tests/laporan.test.js"
+  - task_id: "T031"
+    status: "blocked"
+    evidence:
+      - "backend/should-could-stage8-validation.md"
+  - task_id: "T032"
+    status: "implemented"
+    evidence:
+      - "backend/should-could-stage8-validation.md"
+      - "docs/api/openapi.yaml"
+
+missing_tasks: []
+orphan_tasks: []
+
+validation:
+  passed: false
+  errors:
+    - "Uji integrasi MySQL aktual tidak dapat dijalankan karena server aplikasi gagal autentikasi database caching_sha2_password."
+  warnings:
+    - "Contract test dan suite Vitest lulus, tetapi locking/rollback MySQL nyata belum diverifikasi."

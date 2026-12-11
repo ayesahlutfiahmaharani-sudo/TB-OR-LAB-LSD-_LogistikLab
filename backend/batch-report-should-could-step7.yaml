@@ -1,0 +1,70 @@
+batch_id: "should-could-step7"
+plan_item: "7.1"
+tasks:
+  - id: "T025"
+    status: "implemented"
+  - id: "T026"
+    status: "implemented"
+  - id: "T027"
+    status: "implemented"
+  - id: "T028"
+    status: "implemented"
+  - id: "T029"
+    status: "implemented"
+
+required_endpoints:
+  - method: GET
+    path: /api/v1/pengembalian
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: POST
+    path: /api/v1/pengembalian
+    source: docs/api/openapi.yaml
+    status: implemented
+
+modified_files:
+  - "backend/src/controllers/stokController.js"
+  - "backend/src/services/stokService.js"
+  - "backend/src/routes/stokRoutes.js"
+  - "backend/tests/stok.test.js"
+  - "backend/implementation-plan-should-could.md"
+
+test_result:
+  status: "passed"
+  targeted_passed: 15
+  full_suite_passed: 120
+  failed: 0
+  skipped: 0
+  commands:
+    - "npm run build"
+    - "npm test -- --maxWorkers=1"
+
+endpoint_probes:
+  - method: GET
+    path: /api/v1/pengembalian
+    status: 200
+    result: PASS
+  - method: GET
+    path: /api/v1/pengembalian
+    status: 401
+    result: PASS
+  - method: GET
+    path: /api/v1/pengembalian
+    status: 403
+    result: PASS
+  - method: POST
+    path: /api/v1/pengembalian
+    status: 201
+    result: PASS
+  - method: POST
+    path: /api/v1/pengembalian
+    status: 404
+    result: PASS
+  - method: POST
+    path: /api/v1/pengembalian
+    status: 422
+    result: PASS
+
+warnings:
+  - severity: MEDIUM
+    message: "Pengujian integrasi MySQL nyata untuk penguncian batch/detail dan rollback belum dijalankan."

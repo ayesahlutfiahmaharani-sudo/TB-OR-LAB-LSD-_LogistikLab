@@ -3,6 +3,10 @@ import {
   getMutationLog,
   getSemesterReport,
 } from '../services/laporanService.js';
+import {
+  exportLaporanPdf,
+  exportLaporanXlsx,
+} from '../utils/laporanExport.js';
 
 export const mutationQuerySchema = z
   .object({
@@ -53,4 +57,29 @@ export async function semesterReport(req, res) {
   const data = await getSemesterReport(filters);
 
   res.status(200).json({ status: 'success', data });
+}
+
+export async function semesterReportExport(req, res) {
+  const filters = laporanExportQuerySchema.parse(req.query);
+  const report = await getSemesterReport({
+    tahun_ajaran: filters.tahun_ajaran,
+    semester: filters.semester,
+  });
+
+  const exported =
+    filters.format === 'pdf'
+      ? await exportLaporanPdf(report)
+      : await exportLaporanXlsx(report);
+
+  res.setHeader(
+    'Content-Type',
+    filters.format === 'pdf'
+      ? 'application/pdf'
+      : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  );
+  res.setHeader(
+    'Content-Disposition',
+    `attachment; filename="${exported.filename}"`,
+  );
+  res.status(200).send(exported.buffer);
 }

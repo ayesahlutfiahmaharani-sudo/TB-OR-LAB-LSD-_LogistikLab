@@ -317,6 +317,90 @@ describe('GET /laporan/mutasi', () => {
   });
 });
 
+describe('GET /laporan/mutasi/export', () => {
+  function mockReportQueries() {
+    return vi.fn(async (sql) => {
+      if (sql.includes('SELECT id_bahan, nama_bahan, satuan')) {
+        return [[{ id_bahan: 1, nama_bahan: 'Masker', satuan: 'pcs' }], undefined];
+      }
+      if (sql.includes('AS stok_awal')) {
+        return [[{ id_bahan: 1, stok_awal: '20.00' }], undefined];
+      }
+      if (sql.includes('AS total_masuk')) {
+        return [[{
+          id_bahan: 1,
+          total_masuk: '15.00',
+          total_keluar: '8.00',
+          masuk_batch_baru: '10.00',
+          masuk_pengembalian: '3.00',
+          masuk_penyesuaian: '2.00',
+          keluar_penyerahan: '7.00',
+          keluar_penyesuaian: '1.00',
+        }], undefined];
+      }
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+  }
+
+  it('exports XLSX for kepala_lab', async () => {
+    mockUser('kepala_lab', mockReportQueries());
+
+    const response = await request(app)
+      .get('/api/v1/laporan/mutasi/export?tahun_ajaran=2026/2027&semester=ganjil&format=xlsx')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain(
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    expect(response.headers['content-disposition']).toContain('laporan-mutasi-2026-2027-ganjil.xlsx');
+    expect(
+      Buffer.isBuffer(response.body) ||
+      response.body instanceof Uint8Array ||
+      typeof response.text === 'string',
+    ).toBe(true);
+  });
+
+  it('exports PDF for kepala_lab', async () => {
+    mockUser('kepala_lab', mockReportQueries());
+
+    const response = await request(app)
+      .get('/api/v1/laporan/mutasi/export?tahun_ajaran=2026/2027&semester=ganjil&format=pdf')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('application/pdf');
+    expect(response.headers['content-disposition']).toContain('laporan-mutasi-2026-2027-ganjil.pdf');
+    expect(response.body.subarray(0, 4).toString()).toBe('%PDF');
+  });
+
+  it('rejects invalid format and unauthorized roles', async () => {
+    const queryHandler = mockUser('kepala_lab');
+
+    const invalid = await request(app)
+      .get('/api/v1/laporan/mutasi/export?tahun_ajaran=2026/2027&semester=ganjil&format=csv')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(invalid.status).toBe(422);
+    expect(queryHandler).not.toHaveBeenCalled();
+
+    mockUser('laboran');
+    const forbidden = await request(app)
+      .get('/api/v1/laporan/mutasi/export?tahun_ajaran=2026/2027&semester=ganjil&format=xlsx')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(forbidden.status).toBe(403);
+  });
+
+  it('rejects requests without a token', async () => {
+    const response = await request(app).get(
+      '/api/v1/laporan/mutasi/export?tahun_ajaran=2026/2027&semester=ganjil&format=xlsx',
+    );
+
+    expect(response.status).toBe(401);
+  });
+});
+
 describe('Laporan read-only behavior', () => {
   it('uses only SELECT queries and does not change stock or mutations', async () => {
     pool.execute.mockImplementation(async (sql) => {

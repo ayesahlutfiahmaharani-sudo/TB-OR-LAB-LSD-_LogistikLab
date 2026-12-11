@@ -295,6 +295,93 @@ describe('Pengajuan endpoints', () => {
     expect(response.body.data.pengaju.id_pengguna).toBe(18);
   });
 
+  it('lists all submissions for laboran with status and date filters', async () => {
+    const queryHandler = vi.fn(async (sql) => {
+      if (sql.includes('COUNT(*) AS total')) return [[{ total: 2 }], undefined];
+      if (sql.includes('FROM pengajuan p')) {
+        return [[
+          {
+            id_pengajuan: 5,
+            id_pengaju: 17,
+            id_verifikator: null,
+            mata_praktikum: 'Kimia Dasar',
+            tanggal_praktikum: '2026-12-15',
+            tanggal_pengajuan: '2026-12-10',
+            status: 'disetujui',
+            keterangan: null,
+            nama_pengaju: 'Ayu Pratiwi',
+            username_pengaju: 'ayu.pratiwi',
+            nama_verifikator: null,
+            username_verifikator: null,
+          },
+          {
+            id_pengajuan: 6,
+            id_pengaju: 18,
+            id_verifikator: null,
+            mata_praktikum: 'Fisika Dasar',
+            tanggal_praktikum: '2026-12-16',
+            tanggal_pengajuan: '2026-12-11',
+            status: 'dibatalkan',
+            keterangan: null,
+            nama_pengaju: 'Pengguna Lain',
+            username_pengaju: 'pengguna.lain',
+            nama_verifikator: null,
+            username_verifikator: null,
+          },
+        ], undefined];
+      }
+      if (sql.includes('FROM detail_pengajuan dp')) return [[], undefined];
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+    mockUser('laboran', queryHandler);
+
+    const response = await request(app)
+      .get('/api/v1/pengajuan?status=disetujui&tanggal_praktikum_dari=2026-12-01&tanggal_praktikum_sampai=2026-12-31&page=2&limit=50')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.meta).toEqual({ page: 2, limit: 50, total: 2 });
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.status = ?'))).toBe(true);
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.tanggal_praktikum >= ?'))).toBe(true);
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.tanggal_praktikum <= ?'))).toBe(true);
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.id_pengaju = ?'))).toBe(false);
+  });
+
+  it('rejects invalid status and reversed history date range', async () => {
+    const queryHandler = mockUser('dosen_asisten');
+
+    const invalidStatus = await request(app)
+      .get('/api/v1/pengajuan?status=tidak-ada')
+      .set('Authorization', `Bearer ${token()}`);
+    expect(invalidStatus.status).toBe(422);
+
+    const reversedRange = await request(app)
+      .get('/api/v1/pengajuan?tanggal_praktikum_dari=2026-12-20&tanggal_praktikum_sampai=2026-12-10')
+      .set('Authorization', `Bearer ${token()}`);
+    expect(reversedRange.status).toBe(422);
+    expect(queryHandler).not.toHaveBeenCalled();
+  });
+
+  it('normalizes pagination and rejects limit above 100', async () => {
+    const queryHandler = mockUser('dosen_asisten', vi.fn(async (sql) => {
+      if (sql.includes('COUNT(*) AS total')) return [[{ total: 0 }], undefined];
+      if (sql.includes('FROM pengajuan p')) return [[[]][0], undefined];
+      throw new Error(`Unexpected query: ${sql}`);
+    }));
+
+    const response = await request(app)
+      .get('/api/v1/pengajuan?page=3&limit=100')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.meta).toEqual({ page: 3, limit: 100, total: 0 });
+
+    const invalidLimit = await request(app)
+      .get('/api/v1/pengajuan?limit=101')
+      .set('Authorization', `Bearer ${token()}`);
+    expect(invalidLimit.status).toBe(422);
+  });
+
   it('lists only the owner submissions for dosen_asisten', async () => {
     const queryHandler = vi.fn(async (sql) => {
       if (sql.includes('COUNT(*) AS total')) return [[{ total: 1 }], undefined];
@@ -407,6 +494,106 @@ describe('Pengajuan endpoints', () => {
       .set('Authorization', `Bearer ${token()}`);
 
     expect(detailResponse.status).toBe(403);
+  });
+
+  it('cancels an owned submitted pengajuan atomically', async () => {
+    const connection = {
+      execute: vi.fn(async (sql) => {
+        if (sql.includes('SELECT id_pengajuan, id_pengaju, status')) {
+          return [[{ id_pengajuan: 5, id_pengaju: 17, status: 'diajukan' }], undefined];
+        }
+        if (sql.includes("UPDATE pengajuan SET status = 'dibatalkan'")) {
+          return [{ affectedRows: 1 }, undefined];
+        }
+        if (sql.includes('WHERE p.id_pengajuan = ?')) {
+          return [[{
+            id_pengajuan: 5,
+            id_pengaju: 17,
+            id_verifikator: null,
+            mata_praktikum: 'Kimia Dasar',
+            tanggal_praktikum: '2026-12-15',
+            tanggal_pengajuan: '2026-12-10',
+            status: 'dibatalkan',
+            keterangan: null,
+            nama_pengaju: 'Ayu Pratiwi',
+          }], undefined];
+        }
+        if (sql.includes('FROM detail_pengajuan dp')) return [[], undefined];
+        throw new Error(`Unexpected query: ${sql}`);
+      }),
+      beginTransaction: vi.fn(),
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      release: vi.fn(),
+    };
+    pool.getConnection.mockResolvedValue(connection);
+    mockUser('dosen_asisten');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe('success');
+    expect(response.body.data.status).toBe('dibatalkan');
+    expect(connection.beginTransaction).toHaveBeenCalled();
+    expect(connection.commit).toHaveBeenCalled();
+  });
+
+  it('rejects cancellation for a laboran role', async () => {
+    mockUser('laboran');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(403);
+  });
+
+  it('returns 403 when cancellation is attempted by a non-owner', async () => {
+    const connection = {
+      execute: vi.fn(async (sql) => {
+        if (sql.includes('SELECT id_pengajuan, id_pengaju, status')) {
+          return [[{ id_pengajuan: 5, id_pengaju: 18, status: 'diajukan' }], undefined];
+        }
+        throw new Error(`Unexpected query: ${sql}`);
+      }),
+      beginTransaction: vi.fn(),
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      release: vi.fn(),
+    };
+    pool.getConnection.mockResolvedValue(connection);
+    mockUser('dosen_asisten');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(403);
+    expect(connection.rollback).toHaveBeenCalled();
+  });
+
+  it('returns 404 when cancellation targets a missing pengajuan', async () => {
+    const connection = {
+      execute: vi.fn(async (sql) => {
+        if (sql.includes('SELECT id_pengajuan, id_pengaju, status')) return [[], undefined];
+        throw new Error(`Unexpected query: ${sql}`);
+      }),
+      beginTransaction: vi.fn(),
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      release: vi.fn(),
+    };
+    pool.getConnection.mockResolvedValue(connection);
+    mockUser('dosen_asisten');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(404);
+    expect(connection.rollback).toHaveBeenCalled();
   });
 
   it('returns 409 for cancellation of an already processed pengajuan', async () => {

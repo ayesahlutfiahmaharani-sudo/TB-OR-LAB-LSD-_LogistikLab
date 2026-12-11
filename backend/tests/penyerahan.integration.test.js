@@ -15,43 +15,66 @@ let pool;
 let ownerId;
 let laboranId;
 
+function placeholders(values) {
+  return values.map(() => '?').join(', ');
+}
+
 async function cleanupFixture() {
   if (!pool) return;
 
-  await pool.execute(
-    `DELETE ms FROM mutasi_stok ms
-     JOIN detail_penyerahan dp ON dp.id_detail_penyerahan = ms.id_detail_penyerahan
-     JOIN penyerahan p ON p.id_penyerahan = dp.id_penyerahan
-     WHERE p.id_pengajuan IN (?)`,
-    [fixture.pengajuanIds.length ? fixture.pengajuanIds : [0]],
-  ).catch(() => {});
+  if (fixture.pengajuanIds.length) {
+    const requestPlaceholders = placeholders(fixture.pengajuanIds);
+    await pool.execute(
+      `DELETE ms FROM mutasi_stok ms
+       JOIN detail_penyerahan dp
+         ON dp.id_detail_penyerahan = ms.id_detail_penyerahan
+       JOIN penyerahan p ON p.id_penyerahan = dp.id_penyerahan
+       WHERE p.id_pengajuan IN (${requestPlaceholders})`,
+      fixture.pengajuanIds,
+    );
+  }
 
   if (fixture.pengajuanIds.length) {
+    const requestPlaceholders = placeholders(fixture.pengajuanIds);
     await pool.execute(
-      'DELETE dp FROM detail_penyerahan dp JOIN penyerahan p ON p.id_penyerahan = dp.id_penyerahan WHERE p.id_pengajuan IN (?)',
-      [fixture.pengajuanIds],
-    ).catch(() => {});
+      `DELETE dp FROM detail_penyerahan dp
+       JOIN penyerahan p ON p.id_penyerahan = dp.id_penyerahan
+       WHERE p.id_pengajuan IN (${requestPlaceholders})`,
+      fixture.pengajuanIds,
+    );
     await pool.execute(
-      'DELETE FROM penyerahan WHERE id_pengajuan IN (?)',
-      [fixture.pengajuanIds],
-    ).catch(() => {});
+      `DELETE FROM penyerahan WHERE id_pengajuan IN (${requestPlaceholders})`,
+      fixture.pengajuanIds,
+    );
     await pool.execute(
-      'DELETE FROM detail_pengajuan WHERE id_pengajuan IN (?)',
-      [fixture.pengajuanIds],
-    ).catch(() => {});
+      `DELETE FROM detail_pengajuan WHERE id_pengajuan IN (${requestPlaceholders})`,
+      fixture.pengajuanIds,
+    );
     await pool.execute(
-      'DELETE FROM pengajuan WHERE id_pengajuan IN (?)',
-      [fixture.pengajuanIds],
-    ).catch(() => {});
+      `DELETE FROM pengajuan WHERE id_pengajuan IN (${requestPlaceholders})`,
+      fixture.pengajuanIds,
+    );
   }
   if (fixture.batchIds.length) {
-    await pool.execute('DELETE FROM batch_bahan WHERE id_batch IN (?)', [fixture.batchIds]).catch(() => {});
+    const batchPlaceholders = placeholders(fixture.batchIds);
+    await pool.execute(
+      `DELETE FROM batch_bahan WHERE id_batch IN (${batchPlaceholders})`,
+      fixture.batchIds,
+    );
   }
   if (fixture.bahanIds.length) {
-    await pool.execute('DELETE FROM bahan WHERE id_bahan IN (?)', [fixture.bahanIds]).catch(() => {});
+    const materialPlaceholders = placeholders(fixture.bahanIds);
+    await pool.execute(
+      `DELETE FROM bahan WHERE id_bahan IN (${materialPlaceholders})`,
+      fixture.bahanIds,
+    );
   }
   if (fixture.usernames.length) {
-    await pool.execute('DELETE FROM pengguna WHERE username IN (?)', [fixture.usernames]).catch(() => {});
+    const userPlaceholders = placeholders(fixture.usernames);
+    await pool.execute(
+      `DELETE FROM pengguna WHERE username IN (${userPlaceholders})`,
+      fixture.usernames,
+    );
   }
 }
 
@@ -128,6 +151,11 @@ async function createFixture({ approvedQuantity, batchStocks }) {
 }
 
 beforeAll(async () => {
+  if (!env.DB_NAME.toLowerCase().endsWith('_test')) {
+    throw new Error(
+      'MySQL integration tests require an isolated database whose name ends with "_test".',
+    );
+  }
   pool = mysql.createPool({
     host: env.DB_HOST,
     port: env.DB_PORT,
@@ -141,8 +169,12 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await cleanupFixture();
-  await pool.end();
+  if (!pool) return;
+  try {
+    await cleanupFixture();
+  } finally {
+    await pool.end();
+  }
 });
 
 describe('MySQL penyerahan integration', () => {

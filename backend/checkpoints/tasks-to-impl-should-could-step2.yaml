@@ -1,0 +1,34 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-should-could.md"
+  target_batch: "should-could-step2"
+
+summary:
+  total_tasks: 3
+  implemented_tasks: 3
+  missing_tasks: 0
+  coverage_percentage: 100.0
+
+mapping:
+  - task_id: "T004"
+    status: "implemented"
+    evidence:
+      - "backend/src/services/peringatanService.js"
+  - task_id: "T005"
+    status: "implemented"
+    evidence:
+      - "backend/src/controllers/peringatanController.js"
+      - "backend/src/routes/peringatanRoutes.js"
+  - task_id: "T006"
+    status: "implemented"
+    evidence:
+      - "backend/tests/peringatan.test.js"
+
+missing_tasks: []
+orphan_tasks: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Pengujian MySQL nyata belum dijalankan; pengelompokan divalidasi oleh query SQL dan mock endpoint."

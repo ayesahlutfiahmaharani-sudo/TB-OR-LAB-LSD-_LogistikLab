@@ -1,0 +1,48 @@
+batch_id: "should-could-step5"
+plan_item: "5.1"
+tasks:
+  - id: "T016"
+    status: "implemented"
+  - id: "T017"
+    status: "implemented"
+  - id: "T018"
+    status: "implemented"
+
+required_endpoints:
+  - method: GET
+    path: /api/v1/pengajuan
+    source: docs/api/openapi.yaml
+    status: implemented
+
+modified_files:
+  - "backend/src/controllers/pengajuanController.js"
+  - "backend/src/services/pengajuanService.js"
+  - "backend/tests/pengajuan.test.js"
+  - "backend/implementation-plan-should-could.md"
+
+test_result:
+  status: "passed"
+  targeted_passed: 36
+  full_suite_passed: 109
+  failed: 0
+  skipped: 0
+  command: "npm test -- --maxWorkers=1"
+
+endpoint_probes:
+  - method: GET
+    path: /api/v1/pengajuan
+    status: 200
+    result: PASS
+    note: "Dosen/Asisten menerima riwayat miliknya; Laboran menerima daftar semua pengajuan."
+  - method: GET
+    path: /api/v1/pengajuan
+    status: 422
+    result: PASS
+    note: "Status atau rentang tanggal tidak valid ditolak."
+  - method: GET
+    path: /api/v1/pengajuan
+    status: 401
+    result: PASS
+    note: "Tanpa Bearer token ditolak oleh middleware autentikasi."
+
+warnings: []

@@ -161,3 +161,133 @@ describe('GET /peringatan/stok-menipis', () => {
     expect(response.status).toBe(401);
   });
 });
+
+describe('GET /peringatan/kedaluwarsa', () => {
+  it('groups batches for laboran by expiry status', async () => {
+    const queryHandler = vi.fn(async (sql) => {
+      if (sql.includes('FROM batch_bahan bb')) {
+        return [[
+          {
+            id_batch: 11,
+            kode_batch: 'BTH-EXPIRED',
+            id_bahan: 5,
+            nama_bahan: 'Masker',
+            stok_sisa: '3.00',
+            tanggal_kedaluwarsa: '2026-12-01',
+            hari_tersisa: -10,
+          },
+          {
+            id_batch: 12,
+            kode_batch: 'BTH-SOON',
+            id_bahan: 6,
+            nama_bahan: 'Kertas Saring',
+            stok_sisa: '4.00',
+            tanggal_kedaluwarsa: '2026-12-20',
+            hari_tersisa: 9,
+          },
+          {
+            id_batch: 13,
+            kode_batch: 'BTH-SAFE',
+            id_bahan: 7,
+            nama_bahan: 'Kapas',
+            stok_sisa: '8.00',
+            tanggal_kedaluwarsa: '2027-03-01',
+            hari_tersisa: 80,
+          },
+          {
+            id_batch: 14,
+            kode_batch: 'BTH-NO-EXPIRY',
+            id_bahan: 8,
+            nama_bahan: 'Trash Bag',
+            stok_sisa: '12.00',
+            tanggal_kedaluwarsa: null,
+            hari_tersisa: null,
+          },
+        ], undefined];
+      }
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+    mockUser('laboran', queryHandler);
+
+    const response = await request(app)
+      .get('/api/v1/peringatan/kedaluwarsa')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      status: 'success',
+      data: {
+        sudah_kedaluwarsa: [
+          {
+            id_batch: 11,
+            kode_batch: 'BTH-EXPIRED',
+            id_bahan: 5,
+            nama_bahan: 'Masker',
+            stok_sisa: 3,
+            tanggal_kedaluwarsa: '2026-12-01',
+            hari_tersisa: -10,
+          },
+        ],
+        mendekati: [
+          {
+            id_batch: 12,
+            kode_batch: 'BTH-SOON',
+            id_bahan: 6,
+            nama_bahan: 'Kertas Saring',
+            stok_sisa: 4,
+            tanggal_kedaluwarsa: '2026-12-20',
+            hari_tersisa: 9,
+          },
+        ],
+        aman: [
+          {
+            id_batch: 13,
+            kode_batch: 'BTH-SAFE',
+            id_bahan: 7,
+            nama_bahan: 'Kapas',
+            stok_sisa: 8,
+            tanggal_kedaluwarsa: '2027-03-01',
+            hari_tersisa: 80,
+          },
+          {
+            id_batch: 14,
+            kode_batch: 'BTH-NO-EXPIRY',
+            id_bahan: 8,
+            nama_bahan: 'Trash Bag',
+            stok_sisa: 12,
+            tanggal_kedaluwarsa: null,
+            hari_tersisa: null,
+          },
+        ],
+      },
+    });
+
+    expect(queryHandler).toHaveBeenCalledTimes(1);
+    expect(queryHandler.mock.calls[0][0]).toContain('bb.stok_sisa > 0');
+  });
+
+  it('rejects kepala_lab and dosen_asisten', async () => {
+    mockUser('kepala_lab');
+
+    const kepalaResponse = await request(app)
+      .get('/api/v1/peringatan/kedaluwarsa')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(kepalaResponse.status).toBe(403);
+
+    mockUser('dosen_asisten');
+    const dosenResponse = await request(app)
+      .get('/api/v1/peringatan/kedaluwarsa')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(dosenResponse.status).toBe(403);
+  });
+
+  it('rejects requests without a token', async () => {
+    const response = await request(app).get(
+      '/api/v1/peringatan/kedaluwarsa',
+    );
+
+    expect(response.status).toBe(401);
+  });
+});

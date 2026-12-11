@@ -7,7 +7,6 @@ metadata:
 summary:
   audit_status: completed
   missing_routes:
-    - "GET /api/v1/peringatan/kedaluwarsa"
     - "GET /api/v1/penyesuaian-stok"
     - "POST /api/v1/penyesuaian-stok"
     - "GET /api/v1/pengembalian"

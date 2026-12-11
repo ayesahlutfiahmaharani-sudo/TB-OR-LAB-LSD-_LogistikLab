@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import {
+  createPenyesuaian,
+  listPenyesuaian,
+  createPengembalian,
+  listPengembalian,
+} from '../services/stokService.js';
 
 export const pengembalianListQuerySchema = z
   .object({
@@ -20,7 +26,16 @@ export const pengembalianInputSchema = z
       )
       .min(1, 'Detail pengembalian minimal satu item'),
   })
-  .strict();
+  .strict()
+  .refine(
+    ({ items }) =>
+      new Set(items.map((item) => item.id_detail_penyerahan)).size ===
+      items.length,
+    {
+      message: 'id_detail_penyerahan tidak boleh ganda',
+      path: ['items'],
+    },
+  );
 
 export const penyesuaianListQuerySchema = z
   .object({
@@ -39,3 +54,27 @@ export const penyesuaianInputSchema = z
     alasan: z.string().trim().min(3).max(100),
   })
   .strict();
+
+export async function listPenyesuaianController(req, res) {
+  const filters = penyesuaianListQuerySchema.parse(req.query);
+  const result = await listPenyesuaian(filters);
+  res.status(200).json({ status: 'success', ...result });
+}
+
+export async function createPenyesuaianController(req, res) {
+  const input = penyesuaianInputSchema.parse(req.body);
+  const data = await createPenyesuaian(input, req.user.id_pengguna);
+  res.status(201).json({ status: 'success', data });
+}
+
+export async function listPengembalianController(req, res) {
+  const filters = pengembalianListQuerySchema.parse(req.query);
+  const result = await listPengembalian(filters);
+  res.status(200).json({ status: 'success', ...result });
+}
+
+export async function createPengembalianController(req, res) {
+  const input = pengembalianInputSchema.parse(req.body);
+  const data = await createPengembalian(input, req.user.id_pengguna);
+  res.status(201).json({ status: 'success', data });
+}

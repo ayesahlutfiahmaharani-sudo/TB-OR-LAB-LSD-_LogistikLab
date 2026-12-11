@@ -1,0 +1,63 @@
+batch_id: "should-could-step4"
+plan_item: "4.1"
+tasks:
+  - id: "T010"
+    status: "implemented"
+  - id: "T011"
+    status: "implemented"
+  - id: "T012"
+    status: "implemented"
+  - id: "T013"
+    status: "implemented"
+  - id: "T014"
+    status: "implemented"
+  - id: "T015"
+    status: "implemented"
+
+required_endpoints:
+  - method: GET
+    path: /api/v1/penyesuaian-stok
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: POST
+    path: /api/v1/penyesuaian-stok
+    source: docs/api/openapi.yaml
+    status: implemented
+
+modified_files:
+  - "backend/src/controllers/stokController.js"
+  - "backend/src/services/stokService.js"
+  - "backend/src/routes/stokRoutes.js"
+  - "backend/src/app.js"
+  - "backend/tests/stok.test.js"
+  - "backend/implementation-plan-should-could.md"
+
+test_result:
+  status: "passed"
+  targeted_passed: 8
+  full_suite_passed: 106
+  failed: 0
+  skipped: 0
+  command: "npm test -- --maxWorkers=1"
+
+endpoint_probes:
+  - method: GET
+    path: /api/v1/penyesuaian-stok
+    status: 200
+    result: PASS
+  - method: POST
+    path: /api/v1/penyesuaian-stok
+    status: 201
+    result: PASS
+  - method: POST
+    path: /api/v1/penyesuaian-stok
+    status: 422
+    result: PASS
+  - method: POST
+    path: /api/v1/penyesuaian-stok
+    status: 404
+    result: PASS
+
+warnings:
+  - severity: MEDIUM
+    message: "Pengujian transaksi MySQL nyata belum dijalankan; penguncian dan rollback divalidasi melalui mock transaksi."
