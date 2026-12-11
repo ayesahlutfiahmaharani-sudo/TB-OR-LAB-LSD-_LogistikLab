@@ -1,0 +1,186 @@
+<%
+  const formErrors = typeof errors !== 'undefined' && errors ? errors : {};
+  const formValues = typeof values !== 'undefined' && values ? values : {};
+  const isManualMode = formValues.material_id === '__manual__';
+  const fallbackMat = materials.find(m => m.nama === 'Kapas') || materials[0] || null;
+  const selectedMatId = isManualMode ? 0 : Number(formValues.material_id || (fallbackMat ? fallbackMat.id : 0));
+  const selectedMat = isManualMode ? null : (materials.find(m => m.id === selectedMatId) || fallbackMat);
+%>
+<header>
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Stok Masuk (Batch Baru)
+  </h1>
+</header>
+
+<!-- Form Stok Masuk -->
+<form id="stok-masuk-form" action="/laboran/stok-masuk" method="POST" class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-lg" novalidate>
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+    <div class="flex flex-col gap-1.5">
+      <label for="bahan-masuk" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Bahan</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <select
+        id="bahan-masuk"
+        name="material_id"
+        data-combobox
+        data-combobox-allow-custom="true"
+        data-combobox-placeholder="Ketik atau pilih bahan/alat..."
+        data-combobox-initial-text="<%= isManualMode ? (formValues.nama_bahan_manual || '') : '' %>"
+        class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
+      >
+        <% materials.forEach(function(m) { %>
+          <option value="<%= m.id %>" data-satuan="<%= m.satuan %>" <%= !isManualMode && m.id === selectedMatId ? 'selected' : '' %>><%= m.nama %></option>
+        <% }) %>
+        <option value="__manual__" <%= isManualMode ? 'selected' : '' %>>+ Tambah bahan baru (isi manual)...</option>
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="satuan-masuk" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Satuan</span>
+        <span id="satuan-required-mark" class="text-error <%= isManualMode ? '' : 'hidden' %>" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="satuan-masuk"
+        name="satuan_manual"
+        type="text"
+        <%= isManualMode ? '' : 'readonly' %>
+        value="<%= isManualMode ? (formValues.satuan_manual || '') : (selectedMat ? selectedMat.satuan : '') %>"
+        placeholder="Contoh: liter, gram, pcs"
+        class="w-full px-gutter-md py-2.5 rounded-input <%= isManualMode ? (formErrors.satuan_manual ? 'bg-surface border border-error text-on-surface focus:border-error focus:ring-2 focus:ring-error-container' : 'bg-surface border border-border text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light') : 'bg-surface-subtle border border-border text-on-neutral-container cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary' %> text-body-md focus:outline-none"
+      >
+      <span id="satuan-masuk-error" role="alert" class="<%= formErrors.satuan_manual ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.satuan_manual || '' %></span>
+      </span>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="jumlah-masuk" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Jumlah Masuk</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input id="jumlah-masuk" name="jumlah_masuk" type="number" step="any" min="0.01" required value="<%= formValues.jumlah_masuk || '' %>" placeholder="Contoh: 500" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.jumlah_masuk ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface tabular-nums focus:ring-2 focus:outline-none">
+      <span id="jumlah-masuk-error" role="alert" class="<%= formErrors.jumlah_masuk ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.jumlah_masuk || '' %></span>
+      </span>
+    </div>
+
+    <!-- Field Tambahan Bahan Baru (Mode Manual) -->
+    <div id="manual-bahan-fields" class="<%= isManualMode ? 'grid' : 'hidden' %> md:col-span-3 grid-cols-1 md:grid-cols-4 gap-gutter-md p-gutter-md rounded-card bg-background border border-border">
+      <div class="flex flex-col gap-1.5">
+        <label for="nama-bahan-manual" class="font-label text-label-lg text-on-surface">
+          <span data-design-text-token="label-lg">Nama Bahan Baru</span>
+          <span class="text-error" aria-hidden="true">*</span>
+        </label>
+        <input id="nama-bahan-manual" name="nama_bahan_manual" type="text" value="<%= formValues.nama_bahan_manual || '' %>" placeholder="Contoh: Alkohol 70%" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.nama_bahan_manual ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-2 focus:outline-none">
+        <span id="nama-bahan-manual-error" role="alert" class="<%= formErrors.nama_bahan_manual ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+          <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+          <span data-error-text><%= formErrors.nama_bahan_manual || '' %></span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="kategori-manual" class="font-label text-label-lg text-on-surface">
+          <span data-design-text-token="label-lg">Kategori</span>
+          <span class="text-error" aria-hidden="true">*</span>
+        </label>
+        <select id="kategori-manual" name="kategori_manual" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+          <option value="Bahan" <%= (formValues.kategori_manual || 'Bahan') === 'Bahan' ? 'selected' : '' %>>Bahan</option>
+          <option value="Alat" <%= formValues.kategori_manual === 'Alat' ? 'selected' : '' %>>Alat</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="batas-min-manual" class="font-label text-label-lg text-on-surface">
+          <span data-design-text-token="label-lg">Batas Minimum</span>
+          <span class="text-error" aria-hidden="true">*</span>
+        </label>
+        <input id="batas-min-manual" name="batas_min_manual" type="number" step="any" min="0" value="<%= formValues.batas_min_manual !== undefined && formValues.batas_min_manual !== '' ? formValues.batas_min_manual : '0' %>" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.batas_min_manual ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface tabular-nums focus:ring-2 focus:outline-none">
+        <span id="batas-min-manual-error" role="alert" class="<%= formErrors.batas_min_manual ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+          <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+          <span data-error-text><%= formErrors.batas_min_manual || '' %></span>
+        </span>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="lokasi-manual" class="font-label text-label-lg text-on-surface">
+          <span data-design-text-token="label-lg">Lokasi Simpan</span>
+          <span class="text-error" aria-hidden="true">*</span>
+        </label>
+        <input id="lokasi-manual" name="lokasi_manual" type="text" value="<%= formValues.lokasi_manual || '' %>" placeholder="Contoh: Rak A1" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.lokasi_manual ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-2 focus:outline-none">
+        <span id="lokasi-manual-error" role="alert" class="<%= formErrors.lokasi_manual ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+          <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+          <span data-error-text><%= formErrors.lokasi_manual || '' %></span>
+        </span>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="tgl-masuk" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Tanggal Masuk</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input id="tgl-masuk" name="tgl_masuk" type="date" required value="<%= formValues.tgl_masuk || referenceDate %>" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="tgl-ed" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Tanggal Kedaluwarsa</span>
+      </label>
+      <input id="tgl-ed" name="tgl_kedaluwarsa" type="date" value="<%= formValues.tgl_kedaluwarsa || '' %>" aria-describedby="ed-hint" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+      <span id="ed-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Kosongkan bila tidak ada</span>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="id-batch" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">ID Batch</span>
+      </label>
+      <input id="id-batch" type="text" readonly value="Dibuat otomatis" class="w-full px-gutter-md py-2.5 rounded-input bg-surface-subtle border border-border text-body-md text-on-neutral-container cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    </div>
+  </div>
+
+  <footer class="pt-gutter-md border-t border-border flex flex-wrap items-center justify-end gap-gutter-sm">
+    <button type="reset" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Reset</span>
+    </button>
+    <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Simpan Stok Masuk</span>
+    </button>
+  </footer>
+</form>
+
+<!-- Riwayat Stok Masuk Terbaru -->
+<section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-border">
+    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Riwayat Stok Masuk Terbaru</h2>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">ID Batch</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Bahan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Jumlah Awal</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Stok Sisa</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Tgl Masuk</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Kedaluwarsa</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% recentBatches.forEach(function(b) { %>
+          <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+            <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm"><%= b.id %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= b.namaBahan %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= b.jumlahAwal %> <%= b.satuan %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= b.stokSisa %> <%= b.satuan %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><span data-design-text-token="body-md"><%= formatDateID(b.tglMasuk) %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><span data-design-text-token="body-md"><%= formatDateID(b.tglKedaluwarsa) %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

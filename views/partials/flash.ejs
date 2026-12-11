@@ -1,0 +1,50 @@
+<%
+  const flashObj = typeof flash !== 'undefined' ? flash : null;
+  if (flashObj && flashObj.message) {
+    const type = flashObj.type || 'success';
+    const dismissible = flashObj.dismissible !== false;
+    const styleMap = {
+      success: {
+        wrap: 'bg-success-container text-on-success-container border border-success/25',
+        icon: 'check_circle',
+        role: 'status',
+        textClass: 'font-label text-label-lg',
+        closeBtn: 'text-on-success-container hover:bg-surface/40',
+      },
+      error: {
+        wrap: 'bg-error-container text-on-error-container border border-error/20',
+        icon: 'error',
+        role: 'alert',
+        textClass: 'font-label text-label-sm',
+        closeBtn: 'text-on-error-container hover:bg-surface/40',
+      },
+      warning: {
+        wrap: 'bg-warning-container text-on-warning-container border border-warning/25',
+        icon: 'warning',
+        role: 'alert',
+        textClass: 'font-label text-label-lg',
+        closeBtn: 'text-on-warning-container hover:bg-surface/40',
+      },
+      info: {
+        wrap: 'bg-info-container text-on-info-container border border-primary/20',
+        icon: 'info',
+        role: 'note',
+        textClass: 'font-label text-label-sm',
+        closeBtn: 'text-on-info-container hover:bg-surface/40',
+      },
+    };
+    const cfg = styleMap[type] || styleMap.success;
+    const bannerId = typeof id !== 'undefined' && id ? id : 'flash-banner';
+%>
+<div id="<%= bannerId %>" role="<%= cfg.role %>" class="flex items-center justify-between gap-gutter-md px-gutter-md py-3 rounded-card <%= cfg.wrap %>">
+  <div class="flex items-center gap-gutter-sm">
+    <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true"><%= cfg.icon %></span>
+    <span class="<%= cfg.textClass %>"><%= flashObj.message %></span>
+  </div>
+  <% if (dismissible) { %>
+    <button type="button" data-dismiss-flash aria-label="Tutup notifikasi" class="inline-flex items-center justify-center w-8 h-8 rounded-button <%= cfg.closeBtn %> focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+    </button>
+  <% } %>
+</div>
+<% } %>

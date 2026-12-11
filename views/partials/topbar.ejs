@@ -1,0 +1,72 @@
+<%
+  const user = currentUser || {
+    name: 'Dr. Siti Rahmawati',
+    initials: 'SR',
+    role: 'peminta',
+    roleLabel: 'Dosen / Asisten Praktikum',
+  };
+%>
+<!-- Fixed Top Bar (64px) -->
+<header class="fixed top-0 inset-x-0 z-30 h-16 bg-surface border-b border-border px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+  <div class="flex items-center gap-gutter-sm">
+    <button
+      id="sidebar-toggle"
+      type="button"
+      aria-label="Buka menu navigasi"
+      aria-controls="app-sidebar"
+      aria-expanded="false"
+      class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-button text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+    >
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+    </button>
+    <a href="<%= getDashboardPathByRole(user.role) %>" class="flex items-center gap-gutter-sm rounded-button focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <div class="w-9 h-9 rounded-button bg-primary text-on-primary flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+      </div>
+      <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface tracking-tight">LogistikLab</span>
+    </a>
+  </div>
+
+  <div class="flex items-center gap-gutter-sm relative">
+    <% if (user.role === 'kepala_lab') { %>
+      <%- include('./notif-dropdown', { defaultOpen: typeof notifDefaultOpen !== 'undefined' && notifDefaultOpen }) %>
+    <% } %>
+
+    <!-- Menu Akun Pengguna -->
+    <div class="relative">
+      <button
+        id="user-menu-btn"
+        type="button"
+        aria-label="Menu akun pengguna"
+        aria-expanded="false"
+        aria-haspopup="menu"
+        class="inline-flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-button border border-border bg-surface hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change"
+      >
+        <span class="w-7 h-7 rounded-full bg-primary-light text-on-primary-light font-label text-label-sm flex items-center justify-center shrink-0" aria-hidden="true"><%= user.initials %></span>
+        <span class="hidden sm:flex flex-col items-start text-left">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface"><%= user.name %></span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted"><%= user.roleLabel %></span>
+        </span>
+        <span class="material-symbols-outlined text-title-md text-on-surface-muted" aria-hidden="true">expand_more</span>
+      </button>
+
+      <div
+        id="user-menu-dropdown"
+        role="menu"
+        aria-label="Opsi akun"
+        class="hidden absolute right-0 mt-2 w-56 bg-surface border border-border rounded-card shadow-lg z-40 py-1 overflow-hidden"
+      >
+        <div class="px-gutter-md py-2.5 border-b border-border sm:hidden">
+          <p class="font-label text-label-sm text-on-surface"><%= user.name %></p>
+          <p class="font-body text-body-sm text-on-surface-muted"><%= user.roleLabel %></p>
+        </div>
+        <form action="/logout" method="POST">
+          <button type="submit" role="menuitem" class="w-full flex items-center gap-gutter-sm px-gutter-md py-2.5 text-left font-body text-body-md text-error hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+            <span>Keluar</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</header>

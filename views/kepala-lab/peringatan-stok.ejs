@@ -1,0 +1,43 @@
+<header class="flex flex-col gap-1">
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Peringatan Stok Menipis
+  </h1>
+  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+    Bahan dengan stok &le; batas minimum
+  </p>
+</header>
+
+<section id="tabel-stok-menipis" class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Bahan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Stok Saat Ini</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Batas Minimum</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Satuan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Status</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% if (lowStockItems.length === 0) { %>
+          <tr>
+            <td colspan="5" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+              Seluruh stok bahan berada di atas batas minimum.
+            </td>
+          </tr>
+        <% } else { %>
+          <% lowStockItems.forEach(function(item) { %>
+            <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= item.nama %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-error text-right tabular-nums"><span data-design-text-token="body-md"><%= item.stokTersedia %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted text-right tabular-nums"><span data-design-text-token="body-md"><%= item.batasMin %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= item.satuan %></span></td>
+              <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: 'Menipis' }) %></td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>

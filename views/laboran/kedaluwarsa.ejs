@@ -1,0 +1,63 @@
+<header>
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Status Kedaluwarsa
+  </h1>
+</header>
+
+<!-- Banner Peringatan Amber -->
+<div role="alert" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-card bg-warning-container text-on-warning-container border border-warning/25">
+  <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">warning</span>
+  <span data-design-text-token="label-lg" class="font-label text-label-lg">
+    <%= groups.nearExpiry.length %> batch mendekati kedaluwarsa (&le; 30 hari) dan <%= groups.expired.length %> batch sudah kedaluwarsa
+  </span>
+</div>
+
+<%
+  const sections = [
+    { title: 'Sudah Kedaluwarsa', rows: groups.expired, dayClass: 'text-error' },
+    { title: 'Mendekati Kedaluwarsa', rows: groups.nearExpiry, dayClass: 'text-on-warning-container' },
+    { title: 'Masih Aman', rows: groups.safe, dayClass: 'text-on-success-container' },
+  ];
+%>
+
+<% sections.forEach(function(sec) { %>
+  <section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+    <header class="px-gutter-lg py-gutter-md border-b border-border">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface"><%= sec.title %></h2>
+    </header>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-surface-subtle border-b border-border">
+          <tr>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">ID Batch</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Bahan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Stok Sisa</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Tgl Kedaluwarsa</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Sisa Hari</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Status</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <% if (sec.rows.length === 0) { %>
+            <tr>
+              <td colspan="6" class="px-gutter-lg py-6 text-center font-body text-body-md text-on-surface-muted">
+                Tidak ada batch pada kategori ini.
+              </td>
+            </tr>
+          <% } else { %>
+            <% sec.rows.forEach(function(b) { %>
+              <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface tabular-nums"><span data-design-text-token="mono-sm"><%= b.id %></span></td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= b.namaBahan %></span></td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= b.stokSisa %> <%= b.satuan %></span></td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><span data-design-text-token="body-md"><%= formatDateID(b.tglKedaluwarsa) %></span></td>
+                <td class="px-gutter-lg py-3 font-body text-body-md <%= sec.dayClass %> text-right tabular-nums"><span data-design-text-token="body-md"><%= b.sisaHari !== null && b.sisaHari !== undefined ? (b.sisaHari + ' hari') : '-' %></span></td>
+                <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: b.status }) %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% }) %>

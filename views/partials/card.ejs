@@ -1,0 +1,7 @@
+<%
+  const cardPadding = typeof padding !== 'undefined' ? padding : 'p-gutter-lg';
+  const cardExtra = typeof extraClass !== 'undefined' ? extraClass : '';
+%>
+<section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card shadow-card <%= cardPadding %> <%= cardExtra %>">
+  <%- body %>
+</section>

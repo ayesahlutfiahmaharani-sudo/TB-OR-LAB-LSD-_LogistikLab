@@ -1,0 +1,28 @@
+<article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-md bg-surface border border-border rounded-card p-gutter-lg sm:p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-lg">
+  <!-- Ikon Centang Hijau Besar -->
+  <div class="w-16 h-16 rounded-full bg-success-container text-on-success-container flex items-center justify-center">
+    <span class="material-symbols-outlined text-display-lg-mobile sm:text-display-lg" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">check_circle</span>
+  </div>
+
+  <!-- Judul & Pesan Selamat Datang -->
+  <div class="flex flex-col gap-gutter-sm">
+    <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+      Akun Berhasil Dibuat
+    </h2>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
+      Selamat datang, <%= fullName %>. Silakan masuk untuk mulai mengajukan permintaan bahan.
+    </p>
+  </div>
+
+  <!-- Aksi -->
+  <div class="w-full flex flex-col items-center gap-gutter-md">
+    <div class="w-full sticky bottom-0 z-10 bg-surface pt-gutter-sm pb-gutter-xs -mx-gutter-lg px-gutter-lg border-t border-border sm:static sm:bg-transparent sm:p-0 sm:m-0 sm:border-t-0">
+      <a href="/login" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Masuk Sekarang</span>
+      </a>
+    </div>
+    <a href="/login" data-design-text-token="label-sm" class="font-label text-label-sm text-primary hover:text-primary-dark underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+      Kembali ke beranda
+    </a>
+  </div>
+</article>

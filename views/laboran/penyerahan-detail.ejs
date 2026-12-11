@@ -1,0 +1,122 @@
+<% if (handover) { %>
+  <!-- Mode 4c: Bukti Penyerahan Berhasil -->
+  <header>
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Bukti Penyerahan #<%= handover.id %>
+    </h1>
+  </header>
+
+  <section class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">ID Penyerahan</span>
+      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums"><%= handover.id %> (Pengajuan #<%= handover.pengajuanId %> · <%= handover.mataPraktikum %>)</span>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Waktu Penyerahan</span>
+      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums"><%= handover.waktuPenyerahan %></span>
+    </div>
+    <div class="flex flex-col gap-1 items-start">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Status</span>
+      <%- include('../partials/badge', { status: handover.status }) %>
+    </div>
+  </section>
+
+  <section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+          <tr>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Bahan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">ID Batch</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Kedaluwarsa</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Diserahkan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Satuan</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <% handover.items.forEach(function(row) { %>
+            <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= row.namaBahan %></span></td>
+              <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface-subtle tabular-nums"><span data-design-text-token="mono-sm"><%= row.batchId %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><span data-design-text-token="body-md"><%= formatDateID(row.tglKedaluwarsa) %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= row.jumlahDiserahkan %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= row.satuan %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <footer class="px-gutter-lg py-gutter-md border-t border-border flex justify-end">
+      <a href="/laboran/penyerahan" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Kembali ke Daftar Penyerahan</span>
+      </a>
+    </footer>
+  </section>
+<% } else { %>
+  <!-- Mode 4b: Pratinjau Alokasi Batch FEFO Sebelum Konfirmasi -->
+  <header class="flex flex-col gap-gutter-xs">
+    <a href="/laboran/penyerahan" class="inline-flex items-center gap-1.5 text-primary hover:text-primary-dark font-label text-label-sm self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      <span data-design-text-token="label-sm">Kembali ke Daftar Penyerahan</span>
+    </a>
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Penyerahan Pengajuan #<%= requestItem.id %>
+    </h1>
+  </header>
+
+  <!-- Banner Info FEFO -->
+  <div role="note" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-card bg-info-container text-on-info-container border border-primary/20">
+    <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">info</span>
+    <span data-design-text-token="label-sm" class="font-label text-label-sm">
+      Batch dipilih otomatis (FEFO: paling cepat kedaluwarsa); batch kedaluwarsa tidak dipakai.
+    </span>
+  </div>
+
+  <!-- Tabel Alokasi Batch FEFO -->
+  <section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+          <tr>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Bahan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Disetujui</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">ID Batch</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Kedaluwarsa</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Stok Sisa Batch</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Diserahkan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Satuan</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <% allocation.forEach(function(row) { %>
+            <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= row.namaBahan %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= row.jumlahDisetujui %></span></td>
+              <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface-subtle tabular-nums"><span data-design-text-token="mono-sm"><%= row.batchId %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><span data-design-text-token="body-md"><%= formatDateID(row.tglKedaluwarsa) %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-subtle text-right tabular-nums"><span data-design-text-token="body-md"><%= row.stokSisaBatch %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= row.jumlahDiserahkan %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= row.satuan %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="px-gutter-lg py-gutter-md border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface-muted tabular-nums">
+        <%= uniqueMaterialCount %> bahan · <%= allocation.length %> batch
+      </span>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <a href="/laboran/penyerahan" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Kembali</span>
+        </a>
+        <form action="/laboran/penyerahan/<%= requestItem.id %>" method="POST" class="inline">
+          <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-lg">Konfirmasi Penyerahan</span>
+          </button>
+        </form>
+      </div>
+    </footer>
+  </section>
+<% } %>

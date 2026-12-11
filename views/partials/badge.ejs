@@ -1,0 +1,22 @@
+<%
+  // Pemetaan warna badge status persis sesuai design system & layar Stitch
+  const badgeMap = {
+    'Diajukan': 'bg-info-container text-on-info-container',
+    'Disetujui': 'bg-success-container text-on-success-container',
+    'Disetujui Sebagian': 'bg-warning-container text-on-warning-container',
+    'Ditolak': 'bg-error-container text-on-error-container',
+    'Diserahkan': 'bg-surface-subtle text-on-surface-subtle',
+    'Dibatalkan': 'bg-neutral-container text-on-neutral-container',
+    'Menipis': 'bg-error-container text-on-error-container',
+    'Mendekati kedaluwarsa': 'bg-warning-container text-on-warning-container',
+    'Kedaluwarsa': 'bg-error-container text-on-error-container',
+    'Aman': 'bg-success-container text-on-success-container',
+    'Aktif': 'bg-success-container text-on-success-container',
+    'Nonaktif': 'bg-neutral-container text-on-neutral-container',
+  };
+  const badgeClasses = badgeMap[status] || 'bg-neutral-container text-on-neutral-container';
+  const extra = typeof extraClass !== 'undefined' ? extraClass : '';
+%>
+<span role="status" class="inline-flex items-center whitespace-nowrap px-3 py-1 rounded-full font-label text-label-sm <%= badgeClasses %> <%= extra %>">
+  <span data-design-text-token="label-sm"><%= status %></span>
+</span>

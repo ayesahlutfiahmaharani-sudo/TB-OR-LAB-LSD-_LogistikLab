@@ -1,0 +1,112 @@
+<%
+  const hasResults = Array.isArray(returnResults) && returnResults.length > 0;
+%>
+<header>
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Pengembalian Bahan
+  </h1>
+</header>
+
+<form id="return-form" action="/laboran/pengembalian" method="POST" class="flex flex-col gap-gutter-lg" novalidate>
+  <!-- Pilih Penyerahan -->
+  <section class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm">
+    <div class="flex flex-col gap-1.5 max-w-xl">
+      <label for="pilih-penyerahan" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Pilih Penyerahan</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <select id="pilih-penyerahan" name="handover_id" data-combobox data-combobox-placeholder="Ketik atau pilih penyerahan..." class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+        <% handovers.forEach(function(h) { %>
+          <option value="<%= h.id %>" <%= selectedHandover && h.id === selectedHandover.id ? 'selected' : '' %>>
+            Penyerahan #<%= h.id %> · <%= h.mataPraktikum %> · <%= h.waktuPenyerahan %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+  </section>
+
+  <!-- Tabel Item Pengembalian -->
+  <section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+          <tr>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Bahan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">ID Batch</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Jumlah Diserahkan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted w-48"><span data-design-text-token="label-md">Jumlah Sisa Dikembalikan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Satuan</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <% if (selectedHandover) { %>
+            <% selectedHandover.items.forEach(function(it) { %>
+              <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= it.namaBahan %></span></td>
+                <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface-subtle tabular-nums"><span data-design-text-token="mono-sm"><%= it.batchId %></span></td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= it.jumlahDiserahkan %></span></td>
+                <td class="px-gutter-lg py-3">
+                  <input
+                    name="return_qty[<%= it.idDetailPenyerahan %>]"
+                    type="number"
+                    step="any"
+                    min="0"
+                    max="<%= it.jumlahDiserahkan %>"
+                    value="0"
+                    aria-label="Jumlah sisa dikembalikan <%= it.namaBahan %>"
+                    class="w-full px-gutter-md py-1.5 rounded-input bg-surface border border-border text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
+                  >
+                </td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= it.satuan %></span></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="5" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+                Belum ada riwayat penyerahan yang tersedia untuk pengembalian.
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="px-gutter-lg py-gutter-md border-t border-border flex flex-wrap items-center justify-end gap-gutter-sm">
+      <button type="reset" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Batal</span>
+      </button>
+      <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Simpan Pengembalian</span>
+      </button>
+    </footer>
+  </section>
+</form>
+
+<% if (hasResults) { %>
+  <!-- Kartu Hasil Pembaruan Stok Batch -->
+  <section id="return-result-card" class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+    <header class="px-gutter-lg py-gutter-md border-b border-border">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pembaruan Stok Batch</h2>
+    </header>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-surface-subtle border-b border-border">
+          <tr>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Bahan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">ID Batch</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Stok Sisa Batch Sekarang</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <% returnResults.forEach(function(resRow) { %>
+            <tr class="h-12">
+              <td class="px-gutter-lg py-3 font-body text-body-md"><%= resRow.namaBahan %></td>
+              <td class="px-gutter-lg py-3 font-mono text-mono-sm"><%= resRow.batchId %></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-right tabular-nums"><%= resRow.stokSisaSekarang %> <%= resRow.satuan %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>

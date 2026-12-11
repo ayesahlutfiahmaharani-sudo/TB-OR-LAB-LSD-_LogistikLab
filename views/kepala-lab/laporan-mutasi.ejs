@@ -1,0 +1,102 @@
+<!-- Header Halaman dengan Tombol Dropdown Ekspor -->
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Laporan Mutasi per Semester
+  </h1>
+
+  <!-- Dropdown Ekspor (PDF / Excel) -->
+  <div class="relative self-start sm:self-auto">
+    <button
+      id="ekspor-btn"
+      type="button"
+      aria-expanded="false"
+      aria-haspopup="menu"
+      aria-controls="ekspor-menu"
+      class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change"
+    >
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">download</span>
+      <span data-design-text-token="label-lg">Ekspor</span>
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">expand_more</span>
+    </button>
+
+    <div
+      id="ekspor-menu"
+      role="menu"
+      aria-label="Pilihan format ekspor"
+      class="hidden absolute right-0 mt-2 w-48 bg-surface border border-border rounded-card shadow-lg z-40 py-1 overflow-hidden"
+    >
+      <a
+        href="/kepala-lab/laporan-mutasi/ekspor?format=pdf&semester=<%= encodeURIComponent(selectedSemester) %>"
+        target="_blank"
+        rel="noopener"
+        role="menuitem"
+        class="w-full px-gutter-md py-2.5 text-left flex items-center gap-gutter-sm text-on-surface hover:bg-background focus-visible:outline-none focus-visible:bg-primary-light"
+      >
+        <span class="material-symbols-outlined text-title-md text-error" aria-hidden="true">picture_as_pdf</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md">Ekspor PDF</span>
+      </a>
+      <a
+        href="/kepala-lab/laporan-mutasi/ekspor?format=excel&semester=<%= encodeURIComponent(selectedSemester) %>"
+        role="menuitem"
+        class="w-full px-gutter-md py-2.5 text-left flex items-center gap-gutter-sm text-on-surface hover:bg-background focus-visible:outline-none focus-visible:bg-primary-light"
+      >
+        <span class="material-symbols-outlined text-title-md text-on-success-container" aria-hidden="true">table_view</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md">Ekspor Excel</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Bar Filter Semester -->
+<form action="/kepala-lab/laporan-mutasi" method="GET" class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex flex-col sm:flex-row items-stretch sm:items-end gap-gutter-md">
+  <div class="flex flex-col gap-1 sm:w-72">
+    <label for="semester-select" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Semester</label>
+    <select id="semester-select" name="semester" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+      <% semesters.forEach(function(sem) { %>
+        <option value="<%= sem %>" <%= sem === selectedSemester ? 'selected' : '' %>><%= sem %></option>
+      <% }) %>
+    </select>
+  </div>
+  <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+    <span data-design-text-token="label-lg">Tampilkan</span>
+  </button>
+</form>
+
+<!-- Tabel Mutasi per Semester -->
+<section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container w-16"><span data-design-text-token="label-md">No</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Bahan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Satuan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Stok Awal</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Masuk</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Keluar</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Stok Akhir</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% if (rows.length === 0) { %>
+          <tr>
+            <td colspan="7" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+              Belum ada data mutasi untuk semester ini.
+            </td>
+          </tr>
+        <% } %>
+        <% rows.forEach(function(row) { %>
+          <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><span data-design-text-token="body-md"><%= row.no %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= row.namaBahan %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= row.satuan %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= row.stokAwal %></span></td>
+            <td class="px-gutter-lg py-3 font-label text-label-lg text-on-success-container text-right tabular-nums"><span data-design-text-token="label-lg">+<%= row.masuk %></span></td>
+            <td class="px-gutter-lg py-3 font-label text-label-lg text-error text-right tabular-nums"><span data-design-text-token="label-lg">-<%= row.keluar %></span></td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= row.stokAkhir %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>

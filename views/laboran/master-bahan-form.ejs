@@ -1,0 +1,100 @@
+<%
+  const isEdit = mode === 'edit';
+  const formErrors = typeof errors !== 'undefined' && errors ? errors : {};
+  const formValues = typeof values !== 'undefined' && values ? values : {};
+  const actionUrl = isEdit ? `/laboran/bahan/${materialId}/ubah` : '/laboran/bahan';
+%>
+<!-- Header Halaman -->
+<header class="flex flex-col gap-gutter-xs">
+  <a href="/laboran/bahan" class="inline-flex items-center gap-1.5 text-primary hover:text-primary-dark font-label text-label-sm self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+    <span data-design-text-token="label-sm">Kembali ke Data Master Bahan</span>
+  </a>
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Tambah / Ubah Bahan
+  </h1>
+</header>
+
+<form id="master-bahan-form" action="<%= actionUrl %>" method="POST" class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-lg" novalidate>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+    <!-- Nama Bahan -->
+    <%- include('../partials/input-field', {
+      id: 'nama-bahan',
+      name: 'nama',
+      label: 'Nama Bahan',
+      type: 'text',
+      required: true,
+      value: formValues.nama || '',
+      placeholder: 'Contoh: Sarung Tangan Latex',
+      error: formErrors.nama || ''
+    }) %>
+
+    <!-- Kategori -->
+    <div class="flex flex-col gap-1.5">
+      <label for="kategori-bahan" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Kategori</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <select id="kategori-bahan" name="kategori" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+        <option value="Bahan" <%= (formValues.kategori || 'Bahan') === 'Bahan' ? 'selected' : '' %>>Bahan</option>
+        <option value="Alat" <%= formValues.kategori === 'Alat' ? 'selected' : '' %>>Alat</option>
+      </select>
+    </div>
+
+    <!-- Satuan -->
+    <%- include('../partials/input-field', {
+      id: 'satuan-bahan',
+      name: 'satuan',
+      label: 'Satuan',
+      type: 'text',
+      required: true,
+      value: formValues.satuan || '',
+      placeholder: 'Contoh: pasang, lembar, pcs',
+      hint: 'Satu satuan per bahan',
+      error: formErrors.satuan || ''
+    }) %>
+
+    <!-- Batas Minimum -->
+    <div class="flex flex-col gap-1.5">
+      <label for="batas-min" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Batas Minimum</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input id="batas-min" name="batas_min" type="number" min="0" required value="<%= formValues.batas_min !== undefined ? formValues.batas_min : '' %>" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.batas_min ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface tabular-nums focus:ring-2 focus:outline-none">
+      <span id="batas-min-error" role="alert" class="<%= formErrors.batas_min ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.batas_min || '' %></span>
+      </span>
+    </div>
+
+    <!-- Lokasi Simpan -->
+    <%- include('../partials/input-field', {
+      id: 'lokasi-simpan',
+      name: 'lokasi',
+      label: 'Lokasi Simpan',
+      type: 'text',
+      required: true,
+      value: formValues.lokasi || '',
+      placeholder: 'Contoh: Rak A1',
+      error: formErrors.lokasi || ''
+    }) %>
+
+    <!-- Toggle Bahan Aktif -->
+    <div class="flex flex-col justify-center gap-1.5">
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Status Bahan</span>
+      <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+        <input type="checkbox" name="aktif" <%= formValues.aktif !== false ? 'checked' : '' %> class="w-5 h-5 rounded-sm text-primary border-border focus:ring-2 focus:ring-primary">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Bahan aktif</span>
+      </label>
+    </div>
+  </div>
+
+  <footer class="pt-gutter-md border-t border-border flex flex-wrap items-center justify-end gap-gutter-sm">
+    <a href="/laboran/bahan" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Batal</span>
+    </a>
+    <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Simpan</span>
+    </button>
+  </footer>
+</form>

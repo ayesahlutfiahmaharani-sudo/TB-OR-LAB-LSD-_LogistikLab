@@ -1,0 +1,112 @@
+<%
+  const formErrors = typeof errors !== 'undefined' && errors ? errors : {};
+  const formValues = typeof values !== 'undefined' && values ? values : {};
+  const selectedMatId = Number(formValues.material_id || (materials[0] ? materials[0].id : 0));
+  const matchingBatches = batches.filter(b => b.materialId === selectedMatId && b.stokSisa > 0);
+  const selectedBatch = matchingBatches.find(b => b.id === Number(formValues.batch_id)) || matchingBatches[0] || null;
+%>
+<header>
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Penyesuaian Stok (Pengurangan)
+  </h1>
+</header>
+
+<form id="adj-form" action="/laboran/penyesuaian" method="POST" class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-lg max-w-3xl" novalidate>
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+    <div class="flex flex-col gap-1.5">
+      <label for="bahan-adj" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Bahan</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <select id="bahan-adj" name="material_id" data-combobox data-combobox-placeholder="Ketik atau pilih bahan..." class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+        <% materials.forEach(function(m) { %>
+          <option value="<%= m.id %>" <%= m.id === selectedMatId ? 'selected' : '' %>><%= m.nama %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="batch-adj" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Batch</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <select id="batch-adj" name="batch_id" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+        <% matchingBatches.forEach(function(b) { %>
+          <option value="<%= b.id %>" <%= selectedBatch && b.id === selectedBatch.id ? 'selected' : '' %>>
+            ID <%= b.id %> · stok sisa <%= b.stokSisa %> · ED <%= formatDateID(b.tglKedaluwarsa) %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="stok-sisa-adj" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Stok Sisa Batch</span>
+      </label>
+      <input
+        id="stok-sisa-adj"
+        type="text"
+        readonly
+        value="<%= selectedBatch ? (selectedBatch.stokSisa + ' ' + selectedBatch.satuan) : '0' %>"
+        class="w-full px-gutter-md py-2.5 rounded-input bg-surface-subtle border border-border text-body-md text-on-neutral-container cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary tabular-nums"
+      >
+    </div>
+
+    <div class="flex flex-col gap-1.5">
+      <label for="jumlah-kurang" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Jumlah Pengurangan</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="jumlah-kurang"
+        name="jumlah_kurang"
+        type="number"
+        step="any"
+        min="0.01"
+        max="<%= selectedBatch ? selectedBatch.stokSisa : 1 %>"
+        required
+        value="<%= formValues.jumlah_kurang || '' %>"
+        placeholder="Contoh: 3"
+        class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.jumlah_kurang ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface tabular-nums focus:ring-2 focus:outline-none"
+      >
+      <span id="jumlah-kurang-error" role="alert" class="<%= formErrors.jumlah_kurang ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.jumlah_kurang || '' %></span>
+      </span>
+    </div>
+
+    <div class="flex flex-col gap-1.5 md:col-span-2">
+      <label for="alasan-adj" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Alasan</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="alasan-adj"
+        name="alasan"
+        type="text"
+        maxlength="100"
+        required
+        value="<%= formValues.alasan || '' %>"
+        placeholder="Contoh: pecah, rusak, atau kedaluwarsa"
+        aria-describedby="alasan-hint"
+        class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.alasan ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-2 focus:outline-none"
+      >
+      <span id="alasan-adj-error" role="alert" class="<%= formErrors.alasan ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.alasan || '' %></span>
+      </span>
+      <span id="alasan-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Maks. 100 karakter</span>
+    </div>
+  </div>
+
+  <footer class="pt-gutter-md border-t border-border flex flex-wrap items-center justify-end gap-gutter-sm">
+    <button type="reset" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Batal</span>
+    </button>
+    <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Simpan Pengurangan</span>
+    </button>
+  </footer>
+</form>
+
+<script id="batches-json" type="application/json"><%- JSON.stringify(batches) %></script>

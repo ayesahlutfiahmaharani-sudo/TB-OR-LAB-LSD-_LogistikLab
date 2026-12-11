@@ -1,0 +1,98 @@
+<%
+  const variant = typeof authVariant !== 'undefined' ? authVariant : 'login';
+  const mobileLabel = variant === 'register' ? 'Registrasi' : 'Portal Lab';
+%>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Masuk' }) %>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen flex flex-col lg:grid lg:grid-cols-2">
+    <!-- Header Ringkas Mobile (tampil di bawah breakpoint lg) -->
+    <header class="lg:hidden bg-gradient-to-r from-primary-dark to-primary text-on-primary px-gutter-md py-gutter-md flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-button bg-surface/15 border border-surface/25 flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md text-on-primary" aria-hidden="true">science</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary tracking-tight">LogistikLab</span>
+      </div>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary/90"><%= mobileLabel %></span>
+    </header>
+
+    <!-- Panel Brand Kiri Desktop: Gradien Biru & Ilustrasi Lab Abstrak -->
+    <aside class="hidden lg:flex relative overflow-hidden bg-gradient-to-br from-primary-dark to-primary text-on-primary p-section flex-col justify-between">
+      <svg aria-hidden="true" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg" class="pointer-events-none absolute -bottom-16 -right-16 w-[440px] h-[440px] opacity-15">
+        <circle cx="380" cy="360" r="210" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 8"></circle>
+        <circle cx="380" cy="360" r="145" stroke="currentColor" stroke-width="1.5"></circle>
+        <!-- Labu Erlenmeyer Abstrak -->
+        <path d="M335 190H425M355 190V258L285 388C276 404 287 424 306 424H454C473 424 484 404 475 388L405 258V190" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M312 346C342 332 372 362 404 346C422 337 437 339 448 346L470 388C477 401 467 416 452 416H308C293 416 283 401 290 388L312 346Z" fill="currentColor" fill-opacity="0.35"></path>
+        <!-- Gelembung & Simpul Molekul -->
+        <circle cx="362" cy="376" r="9" fill="currentColor" fill-opacity="0.6"></circle>
+        <circle cx="404" cy="390" r="6" fill="currentColor" fill-opacity="0.5"></circle>
+        <circle cx="386" cy="358" r="5" fill="currentColor" fill-opacity="0.45"></circle>
+        <circle cx="240" cy="240" r="14" stroke="currentColor" stroke-width="3"></circle>
+        <circle cx="190" cy="300" r="8" stroke="currentColor" stroke-width="3"></circle>
+        <path d="M230 250L196 293" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"></path>
+      </svg>
+
+      <header class="relative z-10 flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-button bg-surface/15 border border-surface/25 flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-lg text-on-primary" aria-hidden="true">science</span>
+        </div>
+        <span data-design-text-token="title-md" class="font-title text-title-md text-on-primary tracking-tight">LogistikLab</span>
+      </header>
+
+      <% if (variant === 'register') { %>
+        <div class="relative z-10 max-w-lg flex flex-col gap-gutter-lg">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-on-primary text-balance">
+            Ajukan kebutuhan praktikum Anda dengan lebih mudah
+          </h1>
+          <ul class="flex flex-col gap-gutter-md">
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-on-primary shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/95">Lihat ketersediaan stok secara langsung</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-on-primary shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/95">Ajukan banyak bahan dalam satu pengajuan</span>
+            </li>
+            <li class="flex items-start gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md text-on-primary shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-primary/95">Pantau status permintaan kapan saja</span>
+            </li>
+          </ul>
+        </div>
+        <footer class="relative z-10 flex items-center gap-gutter-sm text-on-primary/90">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Pendaftaran khusus Dosen dan Asisten Praktikum</span>
+        </footer>
+      <% } else { %>
+        <div class="relative z-10 my-gutter-xl lg:my-0 max-w-lg flex flex-col gap-gutter-md">
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-primary text-balance">
+            Kelola permintaan bahan laboratorium dengan mudah
+          </h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-primary/90 text-pretty max-w-prose">
+            Pantau ketersediaan stok, tanggal kedaluwarsa, dan pengajuan alat serta bahan habis pakai dalam satu platform yang tenang dan terstruktur.
+          </p>
+        </div>
+        <footer class="relative z-10 flex items-center gap-gutter-sm text-on-primary/90">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified_user</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm">Akses terenkripsi untuk staf dan analis laboratorium</span>
+        </footer>
+      <% } %>
+    </aside>
+
+    <!-- Panel Kanan: Kartu Form Auth -->
+    <main class="flex-1 flex items-start lg:items-center justify-center p-gutter-md sm:p-gutter-lg lg:p-section bg-background">
+      <%- body %>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <% if (typeof pageScript !== 'undefined' && pageScript) { %>
+    <script src="<%= pageScript %>"></script>
+  <% } %>
+</body>
+</html>

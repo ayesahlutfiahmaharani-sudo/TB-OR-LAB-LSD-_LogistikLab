@@ -1,0 +1,146 @@
+<%
+  const isSummaryMode = requestItem.status !== 'Diajukan' && !showDetailTable;
+  const formErrors = typeof errors !== 'undefined' && errors ? errors : {};
+%>
+<% if (requestItem.status === 'Diajukan' || showDetailTable) { %>
+  <!-- Mode 3b: Form Verifikasi Pengajuan -->
+  <header class="flex flex-col gap-gutter-xs">
+    <a href="/laboran/verifikasi" class="inline-flex items-center gap-1.5 text-primary hover:text-primary-dark font-label text-label-sm self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      <span data-design-text-token="label-sm">Kembali ke Daftar Verifikasi</span>
+    </a>
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Verifikasi Pengajuan #<%= requestItem.id %>
+    </h1>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+      <%= requestItem.pengaju %> · <%= requestItem.mataPraktikum %> · Tgl Praktikum <%= formatDateID(requestItem.tglPraktikum) %> · Tgl Pengajuan <%= formatDateID(requestItem.tglPengajuan) %>
+    </p>
+  </header>
+
+  <form id="verifikasi-form" action="/laboran/verifikasi/<%= requestItem.id %>" method="POST" class="flex flex-col gap-gutter-lg" novalidate>
+    <!-- Tabel Item Bahan -->
+    <section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+            <tr>
+              <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Bahan</span></th>
+              <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Jumlah Diminta</span></th>
+              <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Stok Tersedia</span></th>
+              <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted w-40"><span data-design-text-token="label-md">Jumlah Disetujui</span></th>
+              <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Satuan</span></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border">
+            <% requestItem.items.forEach(function(it) {
+                 const stokTersedia = stockByMaterial[it.materialId] || 0;
+                 const defaultApproved = it.jumlahDisetujui !== null && it.jumlahDisetujui !== undefined
+                   ? it.jumlahDisetujui
+                   : Math.min(it.jumlahDiminta, stokTersedia);
+            %>
+              <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= it.namaBahan %></span></td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= it.jumlahDiminta %></span></td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-subtle text-right tabular-nums"><span data-design-text-token="body-md"><%= stokTersedia %></span></td>
+                <td class="px-gutter-lg py-3">
+                  <input
+                    name="approved[<%= it.idDetail %>]"
+                    type="number"
+                    step="any"
+                    min="0"
+                    max="<%= Math.min(it.jumlahDiminta, stokTersedia) %>"
+                    value="<%= defaultApproved %>"
+                    data-verif-qty
+                    data-requested="<%= it.jumlahDiminta %>"
+                    aria-label="Jumlah disetujui <%= it.namaBahan %>"
+                    class="w-full px-gutter-md py-1.5 rounded-input bg-surface border border-border text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
+                  >
+                </td>
+                <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= it.satuan %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Kartu Keputusan Verifikasi -->
+    <section class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+      <%
+        const anyShort = requestItem.items.some(it => it.jumlahDiminta > (stockByMaterial[it.materialId] || 0));
+        const selectedDecision = selectedStatus || (anyShort ? 'Disetujui Sebagian' : 'Disetujui');
+      %>
+      <fieldset class="flex flex-col gap-gutter-sm">
+        <legend data-design-text-token="title-md" class="font-title text-title-md text-on-surface mb-gutter-xs">Keputusan Verifikasi</legend>
+        <div class="flex flex-wrap gap-gutter-lg">
+          <% ['Disetujui', 'Disetujui Sebagian', 'Ditolak'].forEach(function(opt) { %>
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="radio" name="status_verifikasi" value="<%= opt %>" <%= selectedDecision === opt ? 'checked' : '' %> class="w-4 h-4 text-primary border-border focus:ring-2 focus:ring-primary">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><%= opt %></span>
+            </label>
+          <% }) %>
+        </div>
+      </fieldset>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="keterangan-verifikasi" class="font-label text-label-lg text-on-surface">
+          <span data-design-text-token="label-lg">Keterangan (wajib untuk Disetujui Sebagian dan Ditolak)</span>
+          <span class="text-error" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="keterangan-verifikasi"
+          name="keterangan"
+          rows="3"
+          placeholder="Tuliskan alasan penyesuaian atau penolakan..."
+          class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.keterangan ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-2 focus:outline-none"
+        ><%= typeof keteranganValue !== 'undefined' ? keteranganValue : '' %></textarea>
+        <span id="keterangan-verifikasi-error" role="alert" class="<%= formErrors.keterangan ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+          <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+          <span data-error-text><%= formErrors.keterangan || '' %></span>
+        </span>
+      </div>
+
+      <footer class="pt-gutter-sm flex flex-wrap items-center justify-end gap-gutter-sm">
+        <a href="/laboran/verifikasi" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Kembali</span>
+        </a>
+        <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Simpan Verifikasi</span>
+        </button>
+      </footer>
+    </section>
+  </form>
+<% } else { %>
+  <!-- Mode 3c: Ringkasan Hasil Verifikasi -->
+  <header>
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Ringkasan Verifikasi Pengajuan #<%= requestItem.id %>
+    </h1>
+  </header>
+
+  <article class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-md max-w-2xl">
+    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Detail Hasil Verifikasi</h2>
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-y-gutter-sm gap-x-gutter-lg items-center">
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">ID Pengajuan</dt>
+      <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums"><%= requestItem.id %> · <%= requestItem.mataPraktikum %></dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Status</dt>
+      <dd><%- include('../partials/badge', { status: requestItem.status }) %></dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Diverifikasi oleh</dt>
+      <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><%= requestItem.diverifikasiOleh || 'Budi' %></dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Keterangan</dt>
+      <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><%= requestItem.keterangan || '-' %></dd>
+    </dl>
+
+    <footer class="pt-gutter-md border-t border-border flex flex-wrap items-center gap-gutter-sm">
+      <a href="/laboran/verifikasi" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Kembali ke Daftar Verifikasi</span>
+      </a>
+      <a href="/laboran/verifikasi/<%= requestItem.id %>?detail=1" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Lihat Detail</span>
+      </a>
+    </footer>
+  </article>
+<% } %>

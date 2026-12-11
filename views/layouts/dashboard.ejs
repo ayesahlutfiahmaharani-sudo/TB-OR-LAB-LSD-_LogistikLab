@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Dashboard' }) %>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-screen">
+    <%- include('../partials/topbar') %>
+    <%- include('../partials/sidebar') %>
+
+    <!-- Konten Utama -->
+    <main class="pt-16 lg:pl-60 min-h-screen">
+      <div class="p-gutter-md sm:p-gutter-lg lg:p-gutter-xl max-w-6xl mx-auto flex flex-col gap-gutter-lg">
+        <% if (typeof flash !== 'undefined' && flash && flash.message) { %>
+          <%- include('../partials/flash', { flash: flash }) %>
+        <% } %>
+
+        <%- body %>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/combobox.js"></script>
+  <% if (typeof pageScript !== 'undefined' && pageScript) { %>
+    <script src="<%= pageScript %>"></script>
+  <% } %>
+</body>
+</html>

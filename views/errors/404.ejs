@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <%- include('../partials/head', { title: 'Halaman Tidak Ditemukan' }) %>
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-screen flex items-center justify-center p-gutter-md">
+  <article data-component-id="card-elevated" class="w-full max-w-md bg-surface border border-border rounded-card p-gutter-lg sm:p-gutter-xl shadow-card flex flex-col items-center text-center gap-gutter-md">
+    <div class="w-16 h-16 rounded-full bg-info-container text-on-info-container flex items-center justify-center">
+      <span class="material-symbols-outlined text-display-lg-mobile sm:text-display-lg" aria-hidden="true">search_off</span>
+    </div>
+    <div class="flex flex-col gap-gutter-xs">
+      <h1 class="font-headline text-headline-lg text-on-surface">Halaman Tidak Ditemukan</h1>
+      <p class="font-body text-body-md text-on-surface-muted text-pretty">
+        Maaf, halaman yang Anda cari tidak tersedia atau telah dipindahkan.
+      </p>
+    </div>
+    <a href="/" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      <span>Kembali ke Beranda</span>
+    </a>
+  </article>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<%
+  const user = currentUser || { role: 'peminta' };
+  const currentActive = typeof activePage !== 'undefined' ? activePage : '';
+
+  // Daftar menu navigasi per peran persis mengikuti urutan, ikon, dan label di desain Stitch
+  const menusByRole = {
+    peminta: [
+      { key: 'stok', label: 'Ketersediaan Stok', icon: 'inventory_2', href: '/peminta/stok' },
+      { key: 'pengajuan', label: 'Ajukan Permintaan', icon: 'post_add', href: '/peminta/pengajuan/baru' },
+      { key: 'status', label: 'Status Permintaan', icon: 'fact_check', href: '/peminta/status' },
+    ],
+    laboran: [
+      { key: 'master-bahan', label: 'Data Master Bahan', icon: 'category', href: '/laboran/bahan' },
+      { key: 'stok-masuk', label: 'Stok Masuk', icon: 'add_box', href: '/laboran/stok-masuk' },
+      { key: 'verifikasi', label: 'Verifikasi Pengajuan', icon: 'fact_check', href: '/laboran/verifikasi' },
+      { key: 'penyerahan', label: 'Penyerahan Bahan', icon: 'local_shipping', href: '/laboran/penyerahan' },
+      { key: 'pengembalian', label: 'Pengembalian Bahan', icon: 'assignment_return', href: '/laboran/pengembalian' },
+      { key: 'penyesuaian', label: 'Penyesuaian Stok', icon: 'tune', href: '/laboran/penyesuaian' },
+      { key: 'kedaluwarsa', label: 'Status Kedaluwarsa', icon: 'event_busy', href: '/laboran/kedaluwarsa' },
+    ],
+    kepala_lab: [
+      { key: 'peringatan-stok', label: 'Peringatan Stok', icon: 'notifications_active', href: '/kepala-lab/peringatan-stok' },
+      { key: 'laporan-mutasi', label: 'Laporan Mutasi', icon: 'assessment', href: '/kepala-lab/laporan-mutasi' },
+    ],
+  };
+
+  const navItems = menusByRole[user.role] || menusByRole.peminta;
+%>
+<!-- Backdrop Sidebar Mobile -->
+<div id="sidebar-backdrop" class="hidden fixed inset-0 z-20 bg-on-surface/30 lg:hidden"></div>
+
+<!-- Sidebar Kiri (240px) -->
+<aside id="app-sidebar" class="hidden lg:flex fixed top-16 bottom-0 left-0 z-20 w-60 bg-surface border-r border-border flex-col justify-between py-gutter-lg px-gutter-sm overflow-y-auto">
+  <nav aria-label="Menu utama" class="flex flex-col gap-1">
+    <% navItems.forEach(function(item) {
+         const isActive = currentActive === item.key;
+    %>
+      <a
+        href="<%= item.href %>"
+        <% if (isActive) { %>aria-current="page"<% } %>
+        class="relative flex items-center gap-gutter-sm px-gutter-md py-2.5 rounded-button <%= isActive ? 'bg-primary-light text-on-primary-light' : 'text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change' %> focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <% if (isActive) { %>
+          <span class="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-primary" aria-hidden="true"></span>
+        <% } %>
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true"><%= item.icon %></span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg"><%= item.label %></span>
+      </a>
+    <% }) %>
+  </nav>
+
+  <div class="px-gutter-md pt-gutter-md border-t border-border">
+    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Lab Kimia Terpadu</p>
+  </div>
+</aside>

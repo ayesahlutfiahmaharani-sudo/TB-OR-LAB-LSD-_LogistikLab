@@ -1,0 +1,73 @@
+<%
+  const fieldId = id;
+  const fieldName = typeof name !== 'undefined' ? name : id;
+  const fieldType = typeof type !== 'undefined' ? type : 'text';
+  const fieldValue = typeof value !== 'undefined' && value !== null ? value : '';
+  const fieldPlaceholder = typeof placeholder !== 'undefined' ? placeholder : '';
+  const isRequired = typeof required !== 'undefined' && required;
+  const isReadonly = typeof readonly !== 'undefined' && readonly;
+  const fieldHint = typeof hint !== 'undefined' ? hint : '';
+  const fieldError = typeof error !== 'undefined' ? error : '';
+  const fieldAutocomplete = typeof autocomplete !== 'undefined' ? autocomplete : '';
+  const hasTogglePassword = typeof togglePassword !== 'undefined' && togglePassword;
+  const iconTrailing = typeof trailingIcon !== 'undefined' ? trailingIcon : '';
+
+  const describedByIds = [];
+  if (fieldError) describedByIds.push(fieldId + '-error');
+  if (fieldHint) describedByIds.push(fieldId + '-hint');
+  const describedBy = describedByIds.join(' ');
+
+  const padClass = (hasTogglePassword || iconTrailing) ? 'pl-gutter-md pr-11 py-2.5' : 'px-gutter-md py-2.5';
+
+  const inputBaseClass = isReadonly
+    ? `w-full ${padClass} rounded-input bg-surface-subtle border border-border text-body-md text-on-surface-subtle cursor-not-allowed focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none`
+    : fieldError
+      ? `w-full ${padClass} rounded-input bg-surface border border-error text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-error focus:ring-2 focus:ring-error-container focus:outline-none transition-colors duration-state-change ease-state-change`
+      : `w-full ${padClass} rounded-input bg-surface border border-border text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none transition-colors duration-state-change ease-state-change`;
+%>
+<div class="flex flex-col gap-1.5" data-field-group="<%= fieldId %>">
+  <label for="<%= fieldId %>" class="font-label text-label-lg text-on-surface">
+    <span data-design-text-token="label-lg"><%= label %></span><% if (isRequired) { %> <span class="text-error" aria-hidden="true">*</span><% } %>
+  </label>
+
+  <div class="relative flex items-center">
+    <input
+      id="<%= fieldId %>"
+      name="<%= fieldName %>"
+      type="<%= fieldType %>"
+      value="<%= fieldValue %>"
+      <% if (fieldPlaceholder) { %>placeholder="<%= fieldPlaceholder %>"<% } %>
+      <% if (fieldAutocomplete) { %>autocomplete="<%= fieldAutocomplete %>"<% } %>
+      <% if (isRequired) { %>required<% } %>
+      <% if (isReadonly) { %>readonly<% } %>
+      <% if (fieldError) { %>aria-invalid="true"<% } %>
+      <% if (describedBy) { %>aria-describedby="<%= describedBy %>"<% } %>
+      class="<%= inputBaseClass %>"
+    >
+
+    <% if (hasTogglePassword) { %>
+      <button
+        type="button"
+        data-toggle-password="<%= fieldId %>"
+        aria-label="Tampilkan <%= label.toLowerCase() %>"
+        aria-pressed="false"
+        class="absolute right-2.5 inline-flex items-center justify-center w-8 h-8 rounded-button text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change"
+      >
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+      </button>
+    <% } else if (iconTrailing) { %>
+      <span class="material-symbols-outlined text-title-md text-on-surface-muted absolute right-3.5 pointer-events-none" aria-hidden="true"><%= iconTrailing %></span>
+    <% } %>
+  </div>
+
+  <span id="<%= fieldId %>-error" role="alert" class="<%= fieldError ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+    <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+    <span data-error-text><%= fieldError %></span>
+  </span>
+
+  <% if (fieldHint) { %>
+    <span id="<%= fieldId %>-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+      <%= fieldHint %>
+    </span>
+  <% } %>
+</div>

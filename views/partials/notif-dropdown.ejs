@@ -1,0 +1,58 @@
+<%
+  const notifList = typeof lowStockNotifications !== 'undefined' && Array.isArray(lowStockNotifications)
+    ? lowStockNotifications
+    : [];
+  const notifCount = notifList.length;
+  const openByDefault = typeof defaultOpen !== 'undefined' && defaultOpen;
+%>
+<div class="relative">
+  <button
+    id="notif-bell-btn"
+    type="button"
+    aria-label="Notifikasi stok menipis, <%= notifCount %> belum dibaca"
+    aria-expanded="<%= openByDefault ? 'true' : 'false' %>"
+    aria-controls="notif-dropdown"
+    class="relative inline-flex items-center justify-center w-10 h-10 rounded-button border border-border <%= openByDefault ? 'bg-primary-light text-primary' : 'bg-surface text-on-surface-muted hover:bg-background hover:text-on-surface' %> focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change"
+  >
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+    <% if (notifCount > 0) { %>
+      <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-error text-on-error font-label text-label-sm flex items-center justify-center tabular-nums">
+        <span data-design-text-token="label-sm"><%= notifCount %></span>
+      </span>
+    <% } %>
+  </button>
+
+  <!-- Dropdown Notifikasi Stok Menipis -->
+  <div
+    id="notif-dropdown"
+    role="region"
+    aria-label="Daftar notifikasi stok"
+    class="<%= openByDefault ? '' : 'hidden ' %>absolute right-0 mt-2 w-80 bg-surface border border-border rounded-card shadow-lg z-40 overflow-hidden"
+  >
+    <header class="px-gutter-md py-3 border-b border-border flex items-center justify-between">
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Notifikasi Stok</span>
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container font-label text-label-sm">
+        <span data-design-text-token="label-sm"><%= notifCount %> Baru</span>
+      </span>
+    </header>
+    <ul class="divide-y divide-border">
+      <% if (notifCount === 0) { %>
+        <li class="px-gutter-md py-3 font-body text-body-sm text-on-surface-muted">Tidak ada stok menipis saat ini.</li>
+      <% } else { %>
+        <% notifList.forEach(function(item) { %>
+          <li class="px-gutter-md py-3 hover:bg-background flex items-start gap-gutter-sm">
+            <span class="material-symbols-outlined text-title-md text-error shrink-0 mt-0.5" aria-hidden="true">warning</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+              <%= item.nama %>: stok <%= item.stokTersedia %> &le; min <%= item.batasMin %> <%= item.satuan %>
+            </span>
+          </li>
+        <% }) %>
+      <% } %>
+    </ul>
+    <footer class="px-gutter-md py-2.5 border-t border-border bg-background text-center">
+      <a href="/kepala-lab/peringatan-stok#tabel-stok-menipis" class="font-label text-label-sm text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+        <span data-design-text-token="label-sm">Lihat semua</span>
+      </a>
+    </footer>
+  </div>
+</div>

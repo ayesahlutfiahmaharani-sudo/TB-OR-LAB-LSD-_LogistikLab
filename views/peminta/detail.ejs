@@ -1,0 +1,146 @@
+<%
+  const canCancel = requestItem.status === 'Diajukan';
+%>
+<!-- Header Halaman dengan Tautan Kembali -->
+<header class="flex flex-col gap-gutter-xs">
+  <a href="/peminta/status" class="inline-flex items-center gap-1.5 text-primary hover:text-primary-dark font-label text-label-sm self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+    <span data-design-text-token="label-sm">Kembali ke Status Permintaan</span>
+  </a>
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Detail Pengajuan #<%= requestItem.id %>
+  </h1>
+</header>
+
+<!-- Dua Kartu Informasi Berdampingan -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+  <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Informasi Pengajuan</h2>
+    <dl class="grid grid-cols-2 gap-y-gutter-sm gap-x-gutter-md">
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">ID Pengajuan</dt>
+      <dd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface tabular-nums"><%= requestItem.id %></dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Mata Praktikum</dt>
+      <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><%= requestItem.mataPraktikum %></dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Tanggal Praktikum</dt>
+      <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums"><%= formatDateID(requestItem.tglPraktikum) %></dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Tanggal Pengajuan</dt>
+      <dd data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums"><%= formatDateID(requestItem.tglPengajuan) %></dd>
+    </dl>
+  </article>
+
+  <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Status &amp; Verifikasi</h2>
+    <dl class="grid grid-cols-2 gap-y-gutter-sm gap-x-gutter-md items-center">
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Status</dt>
+      <dd>
+        <%- include('../partials/badge', { status: requestItem.status }) %>
+      </dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Diverifikasi oleh</dt>
+      <dd data-design-text-token="body-md" class="font-body text-body-md <%= requestItem.diverifikasiOleh ? 'text-on-surface' : 'text-on-surface-muted' %>">
+        <%= requestItem.diverifikasiOleh || '-' %>
+      </dd>
+
+      <dt data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Keterangan</dt>
+      <dd data-design-text-token="body-md" class="font-body text-body-md <%= requestItem.keterangan ? 'text-on-surface' : 'text-on-surface-muted' %>">
+        <%= requestItem.keterangan || '-' %>
+      </dd>
+    </dl>
+  </article>
+</section>
+
+<!-- Tabel Daftar Bahan Diminta -->
+<section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-border">
+    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Daftar Bahan Diminta</h2>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted">
+            <span data-design-text-token="label-md">Bahan</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right">
+            <span data-design-text-token="label-md">Jumlah Diminta</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right">
+            <span data-design-text-token="label-md">Jumlah Disetujui</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted">
+            <span data-design-text-token="label-md">Satuan</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% requestItem.items.forEach(function(it) { %>
+          <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface">
+              <span data-design-text-token="body-md"><%= it.namaBahan %></span>
+            </td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums">
+              <span data-design-text-token="body-md"><%= it.jumlahDiminta %></span>
+            </td>
+            <td class="px-gutter-lg py-3 font-body text-body-md <%= it.jumlahDisetujui !== null && it.jumlahDisetujui !== undefined ? 'text-on-surface' : 'text-on-surface-muted' %> text-right tabular-nums">
+              <span data-design-text-token="body-md"><%= it.jumlahDisetujui !== null && it.jumlahDisetujui !== undefined ? it.jumlahDisetujui : '-' %></span>
+            </td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted">
+              <span data-design-text-token="body-md"><%= it.satuan %></span>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Footer Aksi -->
+<footer class="flex flex-col items-end gap-gutter-xs">
+  <div class="flex flex-wrap items-center justify-end gap-gutter-sm">
+    <a href="/peminta/status" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Kembali</span>
+    </a>
+
+    <% if (canCancel) { %>
+      <button
+        type="button"
+        data-modal-open="cancel-request-modal"
+        data-component-id="button-destructive-outline"
+        data-component-type="button"
+        data-component-variant="destructive"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-surface text-error border border-error font-label text-label-lg hover:bg-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error transition-colors duration-state-change ease-state-change"
+      >
+        <span data-design-text-token="label-lg">Batalkan Pengajuan</span>
+      </button>
+    <% } else { %>
+      <button
+        type="button"
+        disabled
+        aria-disabled="true"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-surface-subtle text-on-neutral-container border border-border font-label text-label-lg cursor-not-allowed"
+      >
+        <span data-design-text-token="label-lg">Batalkan Pengajuan</span>
+      </button>
+    <% } %>
+  </div>
+
+  <% if (!canCancel) { %>
+    <p data-design-text-token="body-sm" class="font-body text-body-sm text-error text-right">
+      Pengajuan yang sudah <%= requestItem.status.toLowerCase() %> tidak dapat dibatalkan.
+    </p>
+  <% } %>
+</footer>
+
+<% if (canCancel) { %>
+  <%- include('../partials/modal-confirm', {
+    id: 'cancel-request-modal',
+    title: 'Batalkan pengajuan?',
+    description: 'Pengajuan #' + requestItem.id + ' (' + requestItem.mataPraktikum + ', ' + formatDateID(requestItem.tglPraktikum) + ') akan berstatus Dibatalkan dan tidak diproses Laboran.',
+    confirmText: 'Ya, Batalkan',
+    cancelText: 'Kembali',
+    actionUrl: '/peminta/status/' + requestItem.id + '/batal',
+  }) %>
+<% } %>

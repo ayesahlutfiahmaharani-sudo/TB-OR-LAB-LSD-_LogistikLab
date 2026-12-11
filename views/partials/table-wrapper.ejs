@@ -1,0 +1,11 @@
+<%
+  const wrapperExtra = typeof extraClass !== 'undefined' ? extraClass : '';
+%>
+<section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card shadow-card overflow-hidden <%= wrapperExtra %>">
+  <div class="overflow-x-auto">
+    <%- tableHtml %>
+  </div>
+  <% if (typeof footerHtml !== 'undefined' && footerHtml) { %>
+    <%- footerHtml %>
+  <% } %>
+</section>

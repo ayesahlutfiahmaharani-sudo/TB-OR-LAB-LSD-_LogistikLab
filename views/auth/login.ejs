@@ -1,0 +1,63 @@
+<%
+  const formValues = typeof values !== 'undefined' && values ? values : {};
+  const errMessage = typeof loginError !== 'undefined' ? loginError : null;
+%>
+<article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-md bg-surface border border-border rounded-card p-gutter-lg sm:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+  <!-- Header Kartu -->
+  <header class="flex flex-col gap-gutter-xs">
+    <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Masuk ke LogistikLab
+    </h2>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
+      Sistem Permintaan Alat dan Bahan Habis Pakai Laboratorium
+    </p>
+  </header>
+
+  <!-- Alert Error Login -->
+  <div id="login-error-banner" role="alert" class="<%= errMessage ? 'flex' : 'hidden' %> items-center gap-gutter-sm px-gutter-md py-3 rounded-card bg-error-container text-on-error-container border border-error/20">
+    <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">error</span>
+    <span data-design-text-token="label-sm" class="font-label text-label-sm" data-login-error-text>
+      <%= errMessage || 'Username atau password salah' %>
+    </span>
+  </div>
+
+  <!-- Form Login -->
+  <form id="login-form" action="/login" method="POST" class="flex flex-col gap-gutter-md" novalidate>
+    <%- include('../partials/input-field', {
+      id: 'username',
+      name: 'username',
+      label: 'Username',
+      type: 'text',
+      autocomplete: 'username',
+      required: true,
+      value: formValues.username || '',
+      placeholder: 'Masukkan username',
+      hint: 'Gunakan username atau NIP yang terdaftar di laboratorium'
+    }) %>
+
+    <%- include('../partials/input-field', {
+      id: 'password',
+      name: 'password',
+      label: 'Password',
+      type: 'password',
+      autocomplete: 'current-password',
+      required: true,
+      placeholder: 'Masukkan password',
+      togglePassword: true
+    }) %>
+
+    <!-- Tombol Masuk (Sticky di mobile, statis di layar sm ke atas) -->
+    <div class="sticky bottom-0 z-10 bg-surface pt-gutter-sm pb-gutter-xs -mx-gutter-lg px-gutter-lg border-t border-border sm:static sm:bg-transparent sm:p-0 sm:m-0 sm:border-t-0">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full mt-gutter-xs inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Masuk</span>
+      </button>
+    </div>
+  </form>
+
+  <!-- Tautan Registrasi -->
+  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-center">
+    Belum punya akun?
+    <a href="/register" class="font-label text-label-sm text-primary hover:text-primary-dark underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Daftar</a>
+    sebagai Dosen / Asisten
+  </p>
+</article>

@@ -1,0 +1,83 @@
+<!-- Header Halaman -->
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+  <div class="flex flex-col gap-1">
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Ketersediaan Stok Alat &amp; Bahan
+    </h1>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+      Tampilan hanya lihat
+    </p>
+  </div>
+  <a href="/peminta/pengajuan/baru" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change self-start sm:self-auto">
+    <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+    <span data-design-text-token="label-lg">Ajukan Permintaan</span>
+  </a>
+</header>
+
+<!-- Bar Pencarian & Filter -->
+<section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md">
+  <div class="relative flex-1 flex items-center">
+    <span class="material-symbols-outlined text-title-md text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+    <input id="search-stok" type="search" aria-label="Cari bahan" placeholder="Cari bahan..." class="w-full pl-10 pr-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none transition-colors duration-state-change ease-state-change">
+  </div>
+  <div class="sm:w-60">
+    <select id="filter-kategori-stok" aria-label="Filter kategori" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none transition-colors duration-state-change ease-state-change">
+      <option value="all" selected>Kategori: Semua</option>
+      <option value="bahan">Kategori: Bahan</option>
+      <option value="alat">Kategori: Alat</option>
+    </select>
+  </div>
+</section>
+
+<!-- Tabel Ketersediaan Stok -->
+<section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted">
+            <span data-design-text-token="label-md">Bahan</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted">
+            <span data-design-text-token="label-md">Kategori</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right">
+            <span data-design-text-token="label-md">Stok Tersedia</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted">
+            <span data-design-text-token="label-md">Satuan</span>
+          </th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted">
+            <span data-design-text-token="label-md">Lokasi Simpan</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody id="stok-table-body" class="divide-y divide-border">
+        <% materials.forEach(function(m) { %>
+          <tr data-stok-row data-name="<%= m.nama.toLowerCase() %>" data-category="<%= m.kategoriSlug %>" class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface">
+              <span data-design-text-token="body-md"><%= m.nama %></span>
+            </td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted">
+              <span data-design-text-token="body-md"><%= m.kategoriDetail %></span>
+            </td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums">
+              <span data-design-text-token="body-md"><%= m.stokTersedia %></span>
+            </td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted">
+              <span data-design-text-token="body-md"><%= m.satuan %></span>
+            </td>
+            <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted">
+              <span data-design-text-token="body-md"><%= m.lokasi %></span>
+            </td>
+          </tr>
+        <% }) %>
+        <tr id="stok-empty-row" class="hidden">
+          <td colspan="5" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+            Tidak ada bahan yang sesuai dengan pencarian atau filter.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

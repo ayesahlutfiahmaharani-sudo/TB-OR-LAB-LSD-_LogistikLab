@@ -1,0 +1,168 @@
+<%
+  const formErrors = typeof errors !== 'undefined' && errors ? errors : {};
+  const formValues = typeof values !== 'undefined' && values ? values : {};
+  const defaultRows = Array.isArray(rows) && rows.length > 0 ? rows : [];
+%>
+<!-- Header Halaman -->
+<header>
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+    Form Pengajuan Permintaan Bahan
+  </h1>
+</header>
+
+<form id="pengajuan-form" action="/peminta/pengajuan" method="POST" class="flex flex-col gap-gutter-lg" novalidate>
+  <!-- Kartu Informasi Umum -->
+  <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+    <!-- Mata Praktikum -->
+    <div data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+      <label for="mata-praktikum" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Mata Praktikum</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="mata-praktikum"
+        name="mata_praktikum"
+        type="text"
+        required
+        value="<%= formValues.mata_praktikum || '' %>"
+        placeholder="Contoh: Kimia Dasar"
+        <% if (formErrors.mata_praktikum) { %>aria-invalid="true" aria-describedby="mata-praktikum-error"<% } %>
+        class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.mata_praktikum ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface placeholder:text-on-surface-muted focus:ring-2 focus:outline-none transition-colors duration-state-change ease-state-change"
+      >
+      <span id="mata-praktikum-error" role="alert" class="<%= formErrors.mata_praktikum ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.mata_praktikum || '' %></span>
+      </span>
+    </div>
+
+    <!-- Tanggal Praktikum -->
+    <div data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+      <label for="tanggal-praktikum" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Tanggal Praktikum</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="tanggal-praktikum"
+        name="tanggal_praktikum"
+        type="date"
+        required
+        value="<%= formValues.tanggal_praktikum || '2026-12-16' %>"
+        aria-describedby="<%= formErrors.tanggal_praktikum ? 'tanggal-praktikum-error tanggal-praktikum-hint' : 'tanggal-praktikum-hint' %>"
+        class="w-full px-gutter-md py-2.5 rounded-input bg-surface border <%= formErrors.tanggal_praktikum ? 'border-error focus:border-error focus:ring-error-container' : 'border-border focus:border-primary focus:ring-primary-light' %> text-body-md text-on-surface focus:ring-2 focus:outline-none transition-colors duration-state-change ease-state-change"
+      >
+      <span id="tanggal-praktikum-error" role="alert" class="<%= formErrors.tanggal_praktikum ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.tanggal_praktikum || '' %></span>
+      </span>
+      <span id="tanggal-praktikum-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+        Pengajuan maksimal H-3 sebelum praktikum
+      </span>
+    </div>
+
+    <!-- Tanggal Pengajuan (read-only) -->
+    <div data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+      <label for="tanggal-pengajuan" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Tanggal Pengajuan</span>
+      </label>
+      <input id="tanggal-pengajuan" type="text" readonly value="<%= formatDateID(referenceDate) %>" class="w-full px-gutter-md py-2.5 rounded-input bg-surface-subtle border border-border text-body-md text-on-surface-subtle cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary tabular-nums">
+    </div>
+  </section>
+
+  <!-- Daftar Bahan yang Dibutuhkan -->
+  <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface border border-border rounded-card shadow-sm flex flex-col">
+    <header class="px-gutter-lg py-gutter-md border-b border-border flex items-center justify-between gap-gutter-md">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
+        Daftar Bahan yang Dibutuhkan
+      </h2>
+    </header>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+          <tr>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted w-16">
+              <span data-design-text-token="label-md">No</span>
+            </th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted min-w-[220px]">
+              <span data-design-text-token="label-md">Bahan</span>
+            </th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right">
+              <span data-design-text-token="label-md">Stok Tersedia</span>
+            </th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted w-40">
+              <span data-design-text-token="label-md">Jumlah Diminta</span>
+            </th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted">
+              <span data-design-text-token="label-md">Satuan</span>
+            </th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-center w-20">
+              <span data-design-text-token="label-md">Aksi</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody id="pengajuan-items-body" class="divide-y divide-border">
+          <% if (materials.length === 0) { %>
+            <tr>
+              <td colspan="6" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+                Belum ada bahan aktif yang tersedia untuk diajukan.
+              </td>
+            </tr>
+          <% } %>
+          <% defaultRows.forEach(function(row, idx) {
+               const selectedMat = materials.find(m => m.id === Number(row.materialId)) || materials[0];
+          %>
+            <tr data-item-row class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums" data-row-no>
+                <span data-design-text-token="body-md"><%= idx + 1 %></span>
+              </td>
+              <td class="px-gutter-lg py-3">
+                <select name="material_id[]" aria-label="Pilih bahan baris <%= idx + 1 %>" data-row-select data-combobox data-combobox-compact="true" data-combobox-placeholder="Ketik atau pilih bahan..." class="w-full px-gutter-md py-2 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+                  <% materials.forEach(function(m) { %>
+                    <option value="<%= m.id %>" data-stok="<%= m.stokTersedia %>" data-satuan="<%= m.satuan %>" <%= selectedMat && m.id === selectedMat.id ? 'selected' : '' %>><%= m.nama %></option>
+                  <% }) %>
+                </select>
+              </td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-subtle text-right tabular-nums" data-row-stok>
+                <span data-design-text-token="body-md"><%= selectedMat ? selectedMat.stokTersedia : 0 %></span>
+              </td>
+              <td class="px-gutter-lg py-3">
+                <input name="qty[]" type="number" step="any" min="0.01" value="<%= row.qty %>" aria-label="Jumlah diminta baris <%= idx + 1 %>" data-row-qty class="w-full px-gutter-md py-2 rounded-input bg-surface border border-border text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+              </td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted" data-row-satuan>
+                <span data-design-text-token="body-md"><%= selectedMat ? selectedMat.satuan : '-' %></span>
+              </td>
+              <td class="px-gutter-lg py-3 text-center">
+                <button type="button" data-remove-row aria-label="Hapus baris <%= idx + 1 %>" class="inline-flex items-center justify-center w-9 h-9 rounded-button text-error hover:bg-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">delete</span>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <div id="items-error" role="alert" class="<%= formErrors.items ? 'flex' : 'hidden' %> items-center gap-1 px-gutter-lg pt-gutter-sm font-label text-label-sm text-error">
+      <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+      <span data-error-text><%= formErrors.items || '' %></span>
+    </div>
+
+    <div class="p-gutter-lg border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+      <button id="add-material-row" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change self-start">
+        <span data-design-text-token="label-lg">+ Tambah Bahan</span>
+      </button>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm sm:justify-end">
+        <a href="/peminta/stok" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Batal</span>
+        </a>
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg">Kirim Pengajuan</span>
+        </button>
+      </div>
+    </div>
+  </section>
+</form>
+
+<script id="materials-json" type="application/json"><%- JSON.stringify(materials) %></script>
+<script id="reference-date-json" type="application/json"><%- JSON.stringify(referenceDate) %></script>

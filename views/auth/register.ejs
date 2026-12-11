@@ -1,0 +1,159 @@
+<%
+  const formValues = typeof values !== 'undefined' && values ? values : {};
+  const formErrors = typeof errors !== 'undefined' && errors ? errors : {};
+  const passError = formErrors.password || '';
+  const passDescribedBy = passError ? 'password-error password-hint' : 'password-hint';
+%>
+<article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="w-full max-w-lg bg-surface border border-border rounded-card p-gutter-lg sm:p-gutter-xl shadow-sm flex flex-col gap-gutter-lg">
+  <!-- Header Kartu -->
+  <header class="flex flex-col gap-gutter-xs">
+    <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Daftar Akun Baru
+    </h2>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
+      Khusus Dosen dan Asisten Praktikum
+    </p>
+  </header>
+
+  <!-- Form Registrasi -->
+  <form id="register-form" action="/register" method="POST" class="flex flex-col gap-gutter-md" novalidate>
+    <!-- 1. Nama Lengkap -->
+    <%- include('../partials/input-field', {
+      id: 'full-name',
+      name: 'full_name',
+      label: 'Nama Lengkap',
+      type: 'text',
+      autocomplete: 'name',
+      required: true,
+      value: formValues.full_name || '',
+      placeholder: 'Contoh: Dr. Contoh A',
+      error: formErrors.full_name || ''
+    }) %>
+
+    <!-- 2. Username -->
+    <%- include('../partials/input-field', {
+      id: 'username',
+      name: 'username',
+      label: 'Username',
+      type: 'text',
+      autocomplete: 'username',
+      required: true,
+      value: formValues.username || '',
+      placeholder: 'Contoh: contoh12',
+      hint: 'Huruf kecil dan angka, minimal 4 karakter. Dipakai untuk masuk.',
+      error: formErrors.username || ''
+    }) %>
+
+    <!-- 3. Password dengan Toggle & Bar Kekuatan 3-Segmen -->
+    <div data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-1.5" data-field-group="password">
+      <label for="password" class="font-label text-label-lg text-on-surface">
+        <span data-design-text-token="label-lg">Password</span>
+        <span class="text-error" aria-hidden="true">*</span>
+      </label>
+      <div class="relative flex items-center">
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autocomplete="new-password"
+          required
+          value="<%= formValues.password || '' %>"
+          placeholder="Masukkan password"
+          <% if (passError) { %>aria-invalid="true"<% } %>
+          aria-describedby="<%= passDescribedBy %>"
+          class="w-full pl-gutter-md pr-11 py-2.5 rounded-input bg-surface border <%= passError ? 'border-error focus:border-error focus:ring-2 focus:ring-error-container' : 'border-border focus:border-primary focus:ring-2 focus:ring-primary-light' %> text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none transition-colors duration-state-change ease-state-change"
+        >
+        <button
+          id="toggle-password"
+          type="button"
+          data-toggle-password="password"
+          aria-label="Tampilkan password"
+          aria-pressed="false"
+          class="absolute right-2.5 inline-flex items-center justify-center w-8 h-8 rounded-button text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change"
+        >
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+        </button>
+      </div>
+
+      <!-- Bar Kekuatan Password 3-Segmen -->
+      <div class="flex items-center gap-gutter-sm pt-1" aria-live="polite">
+        <div class="flex-1 grid grid-cols-3 gap-1.5">
+          <span id="strength-seg-1" class="h-1.5 rounded-full bg-border transition-colors duration-state-change"></span>
+          <span id="strength-seg-2" class="h-1.5 rounded-full bg-border transition-colors duration-state-change"></span>
+          <span id="strength-seg-3" class="h-1.5 rounded-full bg-border transition-colors duration-state-change"></span>
+        </div>
+        <span id="strength-label" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted min-w-[68px] text-right">
+          Belum diisi
+        </span>
+      </div>
+
+      <span id="password-error" role="alert" class="<%= passError ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= passError %></span>
+      </span>
+
+      <span id="password-hint" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+        Minimal 8 karakter, kombinasi huruf dan angka
+      </span>
+    </div>
+
+    <!-- 4. Konfirmasi Password -->
+    <%- include('../partials/input-field', {
+      id: 'confirm-password',
+      name: 'confirm_password',
+      label: 'Konfirmasi Password',
+      type: 'password',
+      autocomplete: 'new-password',
+      required: true,
+      value: formValues.confirm_password || '',
+      placeholder: 'Ulangi password',
+      togglePassword: true,
+      error: formErrors.confirm_password || ''
+    }) %>
+
+    <!-- 5. Peran (Read-only & Terkunci) -->
+    <%- include('../partials/input-field', {
+      id: 'role',
+      name: 'role',
+      label: 'Peran',
+      type: 'text',
+      readonly: true,
+      value: 'Dosen / Asisten Praktikum',
+      trailingIcon: 'lock',
+      hint: 'Akun Laboran dan Kepala Laboratorium dibuat oleh administrator'
+    }) %>
+
+    <!-- Checkbox Konfirmasi Data -->
+    <div class="flex flex-col gap-1.5">
+      <label for="confirm-data" class="flex items-start gap-gutter-sm pt-1 cursor-pointer select-none">
+        <input
+          id="confirm-data"
+          name="confirm_data"
+          type="checkbox"
+          <%= formValues.confirm_data ? 'checked' : '' %>
+          class="mt-0.5 w-4 h-4 rounded-sm border-border-strong text-primary focus:ring-2 focus:ring-primary focus:ring-offset-1"
+        >
+        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+          Saya menyatakan data yang diisi sudah benar
+        </span>
+      </label>
+      <span id="confirm-data-error" role="alert" class="<%= formErrors.confirm_data ? 'flex' : 'hidden' %> items-center gap-1 font-label text-label-sm text-error">
+        <span class="material-symbols-outlined text-body-md shrink-0" aria-hidden="true">error</span>
+        <span data-error-text><%= formErrors.confirm_data || '' %></span>
+      </span>
+    </div>
+
+    <!-- Tombol Daftar (Sticky di mobile) -->
+    <div class="sticky bottom-0 z-10 bg-surface pt-gutter-sm pb-gutter-xs -mx-gutter-lg px-gutter-lg border-t border-border sm:static sm:bg-transparent sm:p-0 sm:m-0 sm:border-t-0">
+      <button id="submit-btn" data-component-type="button" data-component-variant="disabled" type="submit" disabled class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-button bg-neutral-container text-on-neutral-container font-label text-label-lg cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Daftar</span>
+      </button>
+    </div>
+  </form>
+
+  <!-- Tautan Masuk -->
+  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted text-center">
+    Sudah punya akun?
+    <a href="/login" class="font-label text-label-sm text-primary hover:text-primary-dark underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Masuk</a>
+  </p>
+</article>

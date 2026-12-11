@@ -1,0 +1,57 @@
+<%
+  const modalId = typeof id !== 'undefined' && id ? id : 'confirm-modal';
+  const modalTitle = typeof title !== 'undefined' ? title : 'Konfirmasi tindakan?';
+  const modalDesc = typeof description !== 'undefined' ? description : '';
+  const confirmLabel = typeof confirmText !== 'undefined' ? confirmText : 'Ya, Lanjutkan';
+  const cancelLabel = typeof cancelText !== 'undefined' ? cancelText : 'Kembali';
+  const formAction = typeof actionUrl !== 'undefined' ? actionUrl : '#';
+  const isOpen = typeof open !== 'undefined' && open;
+%>
+<!-- Dialog Konfirmasi dengan Backdrop Gelap -->
+<div
+  id="<%= modalId %>"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="<%= modalId %>-title"
+  aria-describedby="<%= modalId %>-desc"
+  class="<%= isOpen ? 'flex' : 'hidden' %> fixed inset-0 z-40 bg-on-surface/50 items-center justify-center p-gutter-md"
+>
+  <article
+    data-component-id="card-action"
+    data-component-type="card"
+    data-component-variant="action"
+    class="w-full max-w-md bg-surface border border-border rounded-card p-gutter-lg shadow-xl flex flex-col gap-gutter-md"
+  >
+    <header class="flex items-start gap-gutter-sm">
+      <div class="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">warning</span>
+      </div>
+      <div class="flex flex-col gap-1">
+        <h2 id="<%= modalId %>-title" data-modal-title data-design-text-token="title-md" class="font-title text-title-md text-on-surface">
+          <%= modalTitle %>
+        </h2>
+        <p id="<%= modalId %>-desc" data-modal-desc data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-pretty">
+          <%= modalDesc %>
+        </p>
+      </div>
+    </header>
+    <footer class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-xs">
+      <button
+        type="button"
+        data-modal-close
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+      >
+        <span data-design-text-token="label-lg"><%= cancelLabel %></span>
+      </button>
+      <form data-modal-form action="<%= formAction %>" method="POST" class="inline">
+        <button
+          type="submit"
+          data-modal-confirm
+          class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-error text-on-error font-label text-label-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+        >
+          <span data-design-text-token="label-lg"><%= confirmLabel %></span>
+        </button>
+      </form>
+    </footer>
+  </article>
+</div>
