@@ -1,0 +1,118 @@
+metadata:
+  generated: "2026-12-10"
+  source_spec: "docs/perencanaan/PRD_LogistikLab.md / docs/api/openapi.yaml"
+  target_plan: "backend/implementation-plan-pengajuan-verifikasi.md"
+summary:
+  total_requirements: 9
+  covered_requirements: 9
+  missing_requirements: 0
+  coverage_percentage: 100.0
+requirements:
+  - req_id: "REQ-001"
+    req_description: "Pengajuan multi-item oleh Dosen/Asisten"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Fondasi dan kontrak pengajuan"
+      items:
+        - item_id: "1.1"
+          description: "Normalisasi dan validasi kontrak pengajuan"
+  - req_id: "REQ-002"
+    req_description: "Status dan riwayat pengajuan dapat dilacak"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Pengajuan Dosen/Asisten"
+      items:
+        - item_id: "2.1"
+          description: "Implementasi akses pengajuan Dosen/Asisten"
+        - item_id: "5.1"
+          description: "Pemetaan role, ownership, dan respons"
+  - req_id: "REQ-003"
+    req_description: "Laboran memverifikasi menjadi penuh/sebagian/ditolak"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Verifikasi Laboran"
+      items:
+        - item_id: "3.1"
+          description: "Implementasi verifikasi Laboran"
+        - item_id: "4.1"
+          description: "Penentuan status verifikasi"
+        - item_id: "5.1"
+          description: "Pemetaan role, ownership, dan respons"
+  - req_id: "REQ-004"
+    req_description: "Pemilik membatalkan hanya saat status Diajukan"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-3"
+      phase_name: "Pembatalan pengajuan"
+      items:
+        - item_id: "2.1"
+          description: "Implementasi akses pengajuan Dosen/Asisten"
+        - item_id: "5.1"
+          description: "Pemetaan role, ownership, dan respons"
+  - req_id: "REQ-005"
+    req_description: "Akses dibatasi sesuai autentikasi dan role"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-5"
+      phase_name: "Pemetaan akses"
+      items:
+        - item_id: "1.1"
+          description: "Normalisasi dan validasi kontrak"
+        - item_id: "3.1"
+          description: "Implementasi verifikasi Laboran"
+        - item_id: "5.1"
+          description: "Pemetaan role, ownership, dan respons"
+  - req_id: "REQ-006"
+    req_description: "Jumlah disetujui tidak melebihi stok tersedia"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Verifikasi Laboran"
+      items:
+        - item_id: "3.1"
+          description: "Implementasi verifikasi Laboran"
+        - item_id: "4.1"
+          description: "Penentuan status verifikasi"
+  - req_id: "REQ-007"
+    req_description: "Pengajuan dibuat paling lambat H-3"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Fondasi dan kontrak pengajuan"
+      items:
+        - item_id: "1.1"
+          description: "Normalisasi dan validasi kontrak"
+        - item_id: "2.1"
+          description: "Implementasi akses pengajuan Dosen/Asisten"
+  - req_id: "REQ-008"
+    req_description: "Pembatalan hanya diperbolehkan saat Diajukan"
+    priority: "P2"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Pengajuan Dosen/Asisten"
+      items:
+        - item_id: "2.1"
+          description: "Implementasi akses pengajuan Dosen/Asisten"
+  - req_id: "REQ-009"
+    req_description: "Keterangan wajib untuk sebagian atau ditolak"
+    priority: "P1"
+    plan_mapping:
+      phase: "Phase-4"
+      phase_name: "Verifikasi Laboran"
+      items:
+        - item_id: "1.1"
+          description: "Normalisasi dan validasi kontrak"
+        - item_id: "3.1"
+          description: "Implementasi verifikasi Laboran"
+        - item_id: "4.1"
+          description: "Penentuan status verifikasi"
+missing_requirements: []
+orphan_plan_items: []
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Tidak tersedia constitution.md; batasan diambil dari PRD, OpenAPI, dan backend/README.md."

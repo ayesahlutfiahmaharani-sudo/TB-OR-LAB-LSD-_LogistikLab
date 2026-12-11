@@ -1,0 +1,61 @@
+metadata:
+  generated: "2026-12-10"
+  source_plan: "backend/implementation-plan-pengajuan-verifikasi.md"
+  target_tasks: "backend/implementation-plan-pengajuan-verifikasi.md"
+summary:
+  total_plan_items: 5
+  covered_plan_items: 5
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 22
+  orphan_tasks: 0
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Fondasi dan kontrak pengajuan"
+    items:
+      - item_id: "1.1"
+        description: "Normalisasi dan validasi kontrak pengajuan"
+        tasks: ["T001", "T002"]
+  - phase_id: "Phase-2"
+    phase_name: "Pengajuan Dosen/Asisten"
+    items:
+      - item_id: "2.1"
+        description: "Implementasi akses pengajuan Dosen/Asisten"
+        tasks: ["T004", "T005", "T006", "T007", "T008", "T009"]
+  - phase_id: "Phase-4"
+    phase_name: "Verifikasi Laboran"
+    items:
+      - item_id: "3.1"
+        description: "Implementasi verifikasi Laboran"
+        tasks: ["T010", "T011", "T012", "T013", "T014"]
+      - item_id: "4.1"
+        description: "Penentuan status verifikasi dan pembaruan data"
+        tasks: ["T012", "T013"]
+  - phase_id: "Phase-6"
+    phase_name: "Pemetaan role dan respons"
+    items:
+      - item_id: "5.1"
+        description: "Pemetaan role, ownership, dan respons"
+        tasks: ["T003", "T008", "T009", "T010", "T014", "T020", "T021"]
+missing_plan_items: []
+orphan_tasks: []
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-005", "REQ-007", "REQ-009"]
+    tasks: ["T001", "T002"]
+  - plan_item: "2.1"
+    source_requirements: ["REQ-001", "REQ-002", "REQ-004", "REQ-007", "REQ-008"]
+    tasks: ["T004", "T005", "T006", "T007", "T008", "T009"]
+  - plan_item: "3.1"
+    source_requirements: ["REQ-003", "REQ-005", "REQ-006", "REQ-009"]
+    tasks: ["T010", "T011", "T012", "T013", "T014"]
+  - plan_item: "4.1"
+    source_requirements: ["REQ-003", "REQ-006", "REQ-009"]
+    tasks: ["T012", "T013"]
+  - plan_item: "5.1"
+    source_requirements: ["REQ-002", "REQ-003", "REQ-004", "REQ-005"]
+    tasks: ["T003", "T008", "T009", "T010", "T014", "T020", "T021"]
+validation:
+  passed: true
+  errors: []
+  warnings: []
