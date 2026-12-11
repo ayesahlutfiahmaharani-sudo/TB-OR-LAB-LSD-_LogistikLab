@@ -1,0 +1,100 @@
+batch_id: "STEP5"
+completed_tasks: ["T010", "T011", "T015"]
+blocked_tasks: []
+files_changed:
+  T010:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added lock and lock-contention error mapping"
+  T011:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Preserved deterministic FEFO batch locking"
+  T015:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Kept conditional status update and duplicate insert protection"
+  T025:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Added mocked concurrent confirmation behavior"
+  T026:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Added one-success-one-409 concurrency assertion"
+  T026_MIGRATION:
+    - file: "backend/database/migrations/004_unique_penyerahan_pengajuan.sql"
+      change_type: "created"
+      description: "Added database unique constraint on penyerahan.id_pengajuan"
+    - file: "backend/database/migrations/schema.sql"
+      change_type: "modified"
+      description: "Added baseline unique key for penyerahan ownership"
+upstream_artifacts_consumed:
+  T010:
+    - artifact: "backend/implementation-plan-penyerahan-fefo.md"
+      used_for: "Header and batch locking requirements"
+  T015:
+    - artifact: "backend/database/migrations/schema.sql"
+      used_for: "Pengajuan status and penyerahan table constraints"
+  T026:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "Expected 409 and 201 behavior"
+evidence_mapping:
+  T010:
+    - upstream: "implementation-plan-penyerahan-fefo.md#Langkah-5"
+      output: "backend/src/services/penyerahanService.js"
+      evidence: "pengajuan.test.js#serializes two concurrent confirmations"
+  T026:
+    - upstream: "implementation-plan-penyerahan-fefo.md#T026"
+      output: "backend/tests/pengajuan.test.js"
+      evidence: "one success and one 409 concurrent result"
+traceability:
+  - requirement: "REQ-NFR-03"
+    plan_item: "5.1"
+    task: "T010"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-BR-04"
+    plan_item: "5.1"
+    task: "T011"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-BR-06"
+    plan_item: "5.1"
+    task: "T015"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-03"
+    plan_item: "5.1"
+    task: "T025"
+    files: ["backend/tests/pengajuan.test.js"]
+    status: "partial"
+  - requirement: "REQ-NFR-03"
+    plan_item: "5.1"
+    task: "T026"
+    files: ["backend/tests/pengajuan.test.js"]
+    status: "partial"
+protocol_violation: false
+errors: []
+warnings:
+  - "Concurrent test is mock-based; live two-connection MySQL row-lock verification remains for Phase 6."
+  - "004_unique_penyerahan_pengajuan.sql may require existing duplicate rows to be cleaned before migration."
+test_results:
+  T010:
+    command: "npm test"
+    passed: 62
+    failed: 0
+    skipped: 0
+    failures: []
+  T011:
+    command: "npm test"
+    passed: 62
+    failed: 0
+    skipped: 0
+    failures: []
+  T015:
+    command: "npm test"
+    passed: 62
+    failed: 0
+    skipped: 0
+    failures: []

@@ -528,7 +528,8 @@ paths:
 
 
         Aturan (422 bila dilanggar): `tanggal_praktikum` minimal H-3 dari tanggal pengajuan; `detail`
-        minimal 1 item tanpa `id_bahan` ganda; `jumlah_diminta` > 0; bahan harus aktif.'
+        minimal 1 item tanpa `id_bahan` ganda; `jumlah_diminta` > 0; bahan harus aktif. Bahan yang
+        tidak ditemukan menghasilkan 404.'
       requestBody:
         required: true
         content:
@@ -552,6 +553,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '422':
           $ref: '#/components/responses/Unprocessable'
   /pengajuan/{id_pengajuan}:
@@ -586,6 +589,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /pengajuan/{id_pengajuan}/verifikasi:
     post:
       tags:
@@ -597,10 +602,13 @@ paths:
       description: '**Peran:** laboran. **Prioritas:** Must (FR-15).
 
 
-        Hanya pengajuan berstatus `diajukan` (selain itu 409). `disetujui`: semua `jumlah_disetujui` =
-        `jumlah_diminta`. `disetujui_sebagian`: `keterangan` wajib dan minimal satu item kurang dari diminta.
-        `ditolak`: `keterangan` wajib dan semua `jumlah_disetujui` = 0. `jumlah_disetujui` tidak boleh
-        melebihi `stok_tersedia` bahan. `id_verifikator` diisi dari pengguna yang login.'
+        Hanya pengajuan berstatus `diajukan` (selain itu 409). Detail verifikasi harus mencakup setiap
+        detail pengajuan tepat satu kali; ID detail lain, duplikat, atau detail yang kurang menghasilkan
+        422. `jumlah_disetujui` tidak boleh melebihi `jumlah_diminta` (422) atau `stok_tersedia` bahan
+        (409). `disetujui`: semua `jumlah_disetujui` = `jumlah_diminta`.
+        `disetujui_sebagian`: `keterangan` wajib, minimal satu item kurang dari diminta, dan setidaknya
+        satu item memiliki jumlah disetujui lebih dari nol. `ditolak`: `keterangan` wajib dan semua
+        `jumlah_disetujui` = 0. `id_verifikator` diisi dari pengguna yang login.'
       parameters:
       - *id004
       requestBody:
@@ -667,6 +675,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /pengajuan/{id_pengajuan}/rencana-penyerahan:
     get:
       tags:
@@ -1199,7 +1209,9 @@ components:
       name: id_pengajuan
       in: path
       required: true
-      schema: *id007
+      schema:
+        type: integer
+        minimum: 1
     IdPenyerahanPath:
       name: id_penyerahan
       in: path
@@ -1425,7 +1437,9 @@ components:
     DetailPengajuan:
       type: object
       properties:
-        id_detail_pengajuan: *id007
+        id_detail_pengajuan:
+          type: integer
+          minimum: 1
         bahan:
           $ref: '#/components/schemas/BahanRingkas'
         jumlah_diminta: *id009
@@ -1468,7 +1482,9 @@ components:
           items:
             type: object
             properties:
-              id_bahan: *id007
+              id_bahan:
+                type: integer
+                minimum: 1
               jumlah_diminta:
                 type: number
                 exclusiveMinimum: true
@@ -1491,6 +1507,7 @@ components:
           - ditolak
         keterangan:
           type: string
+          maxLength: 1000
           nullable: true
         detail:
           type: array
@@ -1498,7 +1515,9 @@ components:
           items:
             type: object
             properties:
-              id_detail_pengajuan: *id007
+              id_detail_pengajuan:
+                type: integer
+                minimum: 1
               jumlah_disetujui:
                 type: number
                 minimum: 0

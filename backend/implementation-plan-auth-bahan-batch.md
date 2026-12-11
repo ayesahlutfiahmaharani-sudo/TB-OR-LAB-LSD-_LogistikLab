@@ -41,7 +41,7 @@ Tidak ada pedoman migrasi framework yang relevan untuk penambahan fitur Node.js/
 
 - **Requirements**: FR-02, BR-07, NFR-03.
 - **Design inputs**: endpoint dan skema `Batch`/`BatchInput` di OpenAPI; tabel `batch_bahan` dan `mutasi_stok` pada schema.sql.
-- **Deskripsi**: implementasikan daftar/detail batch untuk laboran dan kepala lab, serta pencatatan stok masuk hanya untuk laboran. Dukung filter bahan, status kedaluwarsa, ketersediaan stok, dan pagination. Pembuatan batch menghasilkan kode unik, menginisialisasi `stok_sisa` dari `jumlah_awal`, dan membuat mutasi masuk dalam transaksi yang sama. Pertahankan enum internal database (`stok_masuk`) dan petakan ke istilah API (`batch_baru`) bila ditampilkan melalui kontrak.
+- **Deskripsi**: implementasikan daftar/detail batch untuk laboran dan kepala lab, serta pencatatan stok masuk hanya untuk laboran. Dukung filter bahan, status kedaluwarsa, ketersediaan stok, dan pagination. Pembuatan batch menghasilkan kode unik, menginisialisasi `stok_sisa` dari `jumlah_awal`, dan membuat mutasi masuk dalam transaksi yang sama. Sumber mutasi disimpan memakai enum API `batch_baru`.
 
 ## Struktur yang Ditargetkan
 
@@ -112,5 +112,5 @@ Struktur mengikuti service/controller/routes yang sudah ada; tidak menambah ORM,
 ## Catatan untuk Persetujuan
 
 1. Implementasi memakai schema database yang tersedia tanpa migration baru.
-2. Sumber mutasi disimpan sebagai `stok_masuk` mengikuti enum database, lalu dipetakan ke `batch_baru` sesuai kontrak API bila field sumber diekspos.
+2. Sumber mutasi batch baru disimpan sebagai `batch_baru`, sesuai kontrak OpenAPI.
 3. Rencana ini hanya mencakup autentikasi/otorisasi, master bahan, dan endpoint batch; endpoint pengajuan, penyerahan, pengembalian, peringatan, dan laporan tetap di luar cakupan.

@@ -6,6 +6,11 @@ import {
   listPengajuan,
   verifyPengajuan,
 } from '../services/pengajuanService.js';
+import {
+  confirmPenyerahan,
+  getRencanaPenyerahan,
+} from '../services/penyerahanService.js';
+import { pool } from '../config/database.js';
 
 const dateSchema = z
   .string()
@@ -156,5 +161,19 @@ export async function verify(req, res) {
   const data = await verifyPengajuan(idPengajuan, input, req.user);
 
   res.status(200).json({ status: 'success', data });
+}
+
+export async function rencanaPenyerahan(req, res) {
+  const idPengajuan = idSchema.parse(req.params.id_pengajuan);
+  const data = await getRencanaPenyerahan(idPengajuan, pool);
+
+  res.status(200).json({ status: 'success', data });
+}
+
+export async function konfirmasiPenyerahan(req, res) {
+  const idPengajuan = idSchema.parse(req.params.id_pengajuan);
+  const data = await confirmPenyerahan(idPengajuan, req.user.id_pengguna);
+
+  res.status(201).json({ status: 'success', data });
 }
 

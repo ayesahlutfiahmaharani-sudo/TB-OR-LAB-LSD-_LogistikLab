@@ -209,7 +209,7 @@ describe('Batch endpoints', () => {
     expect(connection.commit).toHaveBeenCalledOnce();
     expect(connection.rollback).not.toHaveBeenCalled();
     expect(connection.execute).toHaveBeenCalledTimes(4);
-    expect(connection.execute.mock.calls[2][0]).toContain("'masuk', 'stok_masuk'");
+    expect(connection.execute.mock.calls[2][0]).toContain("'masuk', 'batch_baru'");
     expect(connection.release).toHaveBeenCalledOnce();
   });
 

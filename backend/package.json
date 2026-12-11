@@ -7,7 +7,8 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --exclude tests/penyerahan.integration.test.js",
+    "test:integration": "vitest run tests/penyerahan.integration.test.js",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test:watch": "vitest"

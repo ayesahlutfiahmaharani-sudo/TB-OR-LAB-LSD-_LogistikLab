@@ -1,0 +1,117 @@
+batch_id: "B02"
+completed_tasks: ["T004", "T005", "T006", "T007", "T008"]
+blocked_tasks: []
+files_changed:
+  T004:
+    - file: "backend/src/routes/pengajuanRoutes.js"
+      change_type: "modified"
+      description: "Added authenticated laboran-only FEFO preview route"
+  T005:
+    - file: "backend/src/controllers/pengajuanController.js"
+      change_type: "modified"
+      description: "Added FEFO preview controller"
+  T006:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Loaded request and approved-detail data and validated status"
+  T007:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Implemented FEFO allocation with expired-batch exclusion"
+  T008:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added read-only OpenAPI preview and insufficient-stock conflict"
+  T021:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Added route, role, response, and no-write FEFO preview tests"
+    - file: "backend/tests/penyerahanService.test.js"
+      change_type: "modified"
+      description: "Added FEFO allocation, insufficient-stock, and invalid-status tests"
+upstream_artifacts_consumed:
+  T004:
+    - artifact: "backend/implementation-plan-penyerahan-fefo.md"
+      used_for: "Route path and laboran role requirement"
+  T005:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "RencanaPenyerahan response contract"
+  T006:
+    - artifact: "backend/database/migrations/schema.sql"
+      used_for: "pengajuan and detail_pengajuan fields"
+  T007:
+    - artifact: "backend/implementation-plan-penyerahan-fefo.md"
+      used_for: "FEFO ordering and expired-batch rules"
+  T008:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "Success and 409 response behavior"
+evidence_mapping:
+  T004:
+    - upstream: "docs/api/openapi.yaml#/pengajuan/{id_pengajuan}/rencana-penyerahan"
+      output: "backend/src/routes/pengajuanRoutes.js"
+      evidence: "pengajuan.test.js#allows laboran to preview FEFO allocations"
+  T007:
+    - upstream: "implementation-plan-penyerahan-fefo.md#Fase-2"
+      output: "backend/src/services/penyerahanService.js"
+      evidence: "penyerahanService.test.js#FEFO penyerahan preview"
+traceability:
+  - requirement: "REQ-FR-05"
+    plan_item: "2.1"
+    task: "T004"
+    files: ["backend/src/routes/pengajuanRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-FR-05"
+    plan_item: "2.1"
+    task: "T005"
+    files: ["backend/src/controllers/pengajuanController.js"]
+    status: "completed"
+  - requirement: "REQ-FR-05"
+    plan_item: "2.1"
+    task: "T006"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-BR-05"
+    plan_item: "2.1"
+    task: "T007"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-BR-06"
+    plan_item: "2.1"
+    task: "T008"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "Live MySQL runtime and 409 endpoint probe were not executed in this batch."
+test_results:
+  T004:
+    command: "npm test"
+    passed: 52
+    failed: 0
+    skipped: 0
+    failures: []
+  T005:
+    command: "npm test"
+    passed: 52
+    failed: 0
+    skipped: 0
+    failures: []
+  T006:
+    command: "npm test"
+    passed: 52
+    failed: 0
+    skipped: 0
+    failures: []
+  T007:
+    command: "npm test"
+    passed: 52
+    failed: 0
+    skipped: 0
+    failures: []
+  T008:
+    command: "npm test"
+    passed: 52
+    failed: 0
+    skipped: 0
+    failures: []

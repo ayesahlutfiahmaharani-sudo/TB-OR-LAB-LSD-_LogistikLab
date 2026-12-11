@@ -7,6 +7,7 @@ import authRoutes from './routes/authRoutes.js';
 import bahanRoutes from './routes/bahanRoutes.js';
 import batchRoutes from './routes/batchRoutes.js';
 import pengajuanRoutes from './routes/pengajuanRoutes.js';
+import penyerahanRoutes from './routes/penyerahanRoutes.js';
 
 const app = express();
 const apiRouter = express.Router();
@@ -35,6 +36,7 @@ apiRouter.use('/auth', authRoutes);
 apiRouter.use('/bahan', bahanRoutes);
 apiRouter.use('/batch', batchRoutes);
 apiRouter.use('/pengajuan', pengajuanRoutes);
+apiRouter.use('/penyerahan', penyerahanRoutes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 

@@ -1,0 +1,835 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-penyerahan-fefo.md"
+  last_updated: "2026-12-11"
+summary:
+  total_tasks: 29
+  completed_tasks: 29
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+tasks:
+  - task_id: "T001"
+    description: "Align legacy mutation source values with OpenAPI values"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/database/migrations/003_mutasi_source_openapi_alignment.sql"
+          changes:
+            - line_start: 1
+              line_end: 25
+              change_type: "added"
+              description: "Map stok_masuk to batch_baru and kelola_stok to penyesuaian"
+        - file: "backend/database/migrations/schema.sql"
+          changes:
+            - line_start: 220
+              line_end: 220
+              change_type: "modified"
+              description: "Set baseline mutation source enum to OpenAPI values"
+        - file: "backend/database/seeders/seed.sql"
+          changes:
+            - line_start: 125
+              line_end: 158
+              change_type: "modified"
+              description: "Use batch_baru and penyesuaian in seed mutations"
+    verification:
+      build_passed: true
+      test_results:
+        command: "git diff --check; enum contract inspection"
+        passed: 0
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Migration was not executed against a live MySQL database."
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-03", "REQ-NFR-07", "REQ-BR-05", "REQ-BR-06"]
+      full_trace: "REQ-FR-05/REQ-NFR-03 → Plan 1.1 → T001 → migration and schema"
+  - task_id: "T002"
+    description: "Write new-batch mutations using the OpenAPI source value"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/batchService.js"
+          changes:
+            - line_start: 153
+              line_end: 155
+              change_type: "modified"
+              description: "Insert batch mutations with source batch_baru"
+        - file: "backend/tests/batch.test.js"
+          changes:
+            - line_start: 212
+              line_end: 212
+              change_type: "modified"
+              description: "Assert the OpenAPI-aligned mutation source"
+        - file: "backend/implementation-plan-auth-bahan-batch.md"
+          changes:
+            - line_start: 44
+              line_end: 115
+              change_type: "modified"
+              description: "Remove outdated guidance to persist legacy source values"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test -- tests/batch.test.js tests/penyerahanService.test.js (from backend/)"
+        passed: 9
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-03"]
+      full_trace: "REQ-FR-05 → Plan 1.1 → T002 → batchService.js and batch.test.js"
+  - task_id: "T003"
+    description: "Add penyerahan response mappers for the OpenAPI schema"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 1
+              line_end: 41
+              change_type: "added"
+              description: "Normalize datetime/decimal values and map header, petugas, and detail"
+        - file: "backend/tests/penyerahanService.test.js"
+          changes:
+            - line_start: 1
+              line_end: 49
+              change_type: "added"
+              description: "Cover OpenAPI response shape and MySQL datetime normalization"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test -- tests/batch.test.js tests/penyerahanService.test.js (from backend/)"
+        passed: 2
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-07"]
+      full_trace: "REQ-FR-05/REQ-NFR-07 → Plan 1.1 → T003 → penyerahanService.js and mapper tests"
+  - task_id: "T004"
+    description: "Add FEFO preview route"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/pengajuanRoutes.js"
+          changes:
+            - line_start: 33
+              line_end: 38
+              change_type: "added"
+              description: "Register authenticated laboran-only FEFO preview route"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 52
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-FR-05", "REQ-BR-04"]
+      full_trace: "REQ-FR-05/REQ-BR-04 → Plan 2.1 → T004 → pengajuanRoutes.js"
+  - task_id: "T005"
+    description: "Implement FEFO preview controller"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/controllers/pengajuanController.js"
+          changes:
+            - line_start: 163
+              line_end: 168
+              change_type: "added"
+              description: "Parse request ID and return the read-only FEFO preview"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 52
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-FR-05", "REQ-BR-04"]
+      full_trace: "REQ-FR-05/REQ-BR-04 → Plan 2.1 → T005 → pengajuanController.js"
+  - task_id: "T006"
+    description: "Load approved request details for preview"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 60
+              line_end: 120
+              change_type: "added"
+              description: "Load request status and approved details, rejecting invalid status"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 52
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-FR-05", "REQ-BR-04"]
+      full_trace: "REQ-FR-05/REQ-BR-04 → Plan 2.1 → T006 → penyerahanService.js"
+  - task_id: "T007"
+    description: "Allocate eligible batches using FEFO"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 35
+              line_end: 57
+              change_type: "added"
+              description: "Allocate approved quantities and skip expired batches"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 52
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-FR-05", "REQ-BR-05", "REQ-BR-06"]
+      full_trace: "REQ-FR-05/REQ-BR-05/REQ-BR-06 → Plan 2.1 → T007 → penyerahanService.js"
+  - task_id: "T008"
+    description: "Return preview response without stock writes"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 60
+              line_end: 121
+              change_type: "modified"
+              description: "Return complete OpenAPI preview and 409 for insufficient stock"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 52
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Verified no INSERT/UPDATE/DELETE queries in preview tests."
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-FR-05", "REQ-BR-05", "REQ-BR-06"]
+      full_trace: "REQ-FR-05/REQ-BR-05/REQ-BR-06 → Plan 2.1 → T008 → preview service and tests"
+  - task_id: "T009"
+    description: "Add atomic confirmation route"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/pengajuanRoutes.js"
+          changes:
+            - line_start: 40
+              line_end: 45
+              change_type: "added"
+              description: "Registered laboran-only POST confirmation endpoint"
+        - file: "backend/src/controllers/pengajuanController.js"
+          changes:
+            - line_start: 163
+              line_end: 175
+              change_type: "added"
+              description: "Added confirmation controller"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-FR-05", "REQ-BR-04"]
+      full_trace: "REQ-FR-05/REQ-BR-04 → Plan 3.1 → T009 → route and controller"
+  - task_id: "T010"
+    description: "Lock and validate request in confirmation transaction"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 123
+              line_end: 145
+              change_type: "added"
+              description: "Started transaction and locked pengajuan with FOR UPDATE"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-BR-04", "REQ-NFR-03"]
+      full_trace: "REQ-BR-04/REQ-NFR-03 → Plan 3.1 → T010 → confirm transaction"
+  - task_id: "T011"
+    description: "Lock candidate batches deterministically"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 160
+              line_end: 185
+              change_type: "added"
+              description: "Locked valid candidate batches in FEFO order"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-BR-05", "REQ-BR-06"]
+      full_trace: "REQ-BR-05/REQ-BR-06 → Plan 3.1 → T011 → batch lock query"
+  - task_id: "T012"
+    description: "Recompute FEFO allocation inside transaction"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 185
+              line_end: 205
+              change_type: "added"
+              description: "Recomputed allocations from locked live batch stock"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-FR-05", "REQ-BR-05"]
+      full_trace: "REQ-FR-05/REQ-BR-05 → Plan 3.1 → T012 → live FEFO allocation"
+  - task_id: "T013"
+    description: "Update stock and insert handover details"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 210
+              line_end: 245
+              change_type: "added"
+              description: "Added defensive stock updates and detail_penyerahan inserts"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-NFR-03", "REQ-BR-06"]
+      full_trace: "REQ-NFR-03/REQ-BR-06 → Plan 3.1 → T013 → stock and detail writes"
+  - task_id: "T014"
+    description: "Insert outbound mutation per allocation"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 247
+              line_end: 265
+              change_type: "added"
+              description: "Inserted one penyerahan mutation per allocated batch"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-NFR-03", "REQ-NFR-07"]
+      full_trace: "REQ-NFR-03/REQ-NFR-07 → Plan 3.1 → T014 → mutasi_stok"
+  - task_id: "T015"
+    description: "Mark request handed over and commit"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 267
+              line_end: 305
+              change_type: "added"
+              description: "Added conditional diserahkan update and post-write commit"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-BR-04", "REQ-NFR-03"]
+      full_trace: "REQ-BR-04/REQ-NFR-03 → Plan 3.1 → T015 → conditional status and commit"
+  - task_id: "T016"
+    description: "Rollback failures and release connection"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 305
+              line_end: 313
+              change_type: "added"
+              description: "Added transaction rollback and final connection release"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 56
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "Synthetic mutation failure test verifies rollback."
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-NFR-03"]
+      full_trace: "REQ-NFR-03 → Plan 3.1 → T016 → rollback and release"
+  - task_id: "T017"
+    description: "Add handover detail route"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/penyerahanRoutes.js"
+          changes:
+            - line_start: 1
+              line_end: 16
+              change_type: "added"
+              description: "Added authenticated laboran/dosen-asisten detail route"
+        - file: "backend/src/controllers/penyerahanController.js"
+          changes:
+            - line_start: 1
+              line_end: 12
+              change_type: "added"
+              description: "Added detail controller and positive-ID validation"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 60
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-07"]
+      full_trace: "REQ-FR-05/REQ-NFR-07 → Plan 4.1 → T017 → detail route and controller"
+  - task_id: "T018"
+    description: "Query and map handover details"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 315
+              line_end: 365
+              change_type: "added"
+              description: "Added header/detail query and Penyerahan mapper"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 60
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-07"]
+      full_trace: "REQ-FR-05/REQ-NFR-07 → Plan 4.1 → T018 → detail service"
+  - task_id: "T019"
+    description: "Enforce role and owner access for handover detail"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/penyerahanService.js"
+          changes:
+            - line_start: 315
+              line_end: 365
+              change_type: "modified"
+              description: "Restricted dosen_asisten to owned pengajuan and allowed laboran globally"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 60
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-07"]
+      full_trace: "REQ-FR-05/REQ-NFR-07 → Plan 4.1 → T019 → owner authorization"
+  - task_id: "T020"
+    description: "Mount handover routes"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/app.js"
+          changes:
+            - line_start: 8
+              line_end: 28
+              change_type: "modified"
+              description: "Mounted /api/v1/penyerahan routes"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 60
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-07"]
+      full_trace: "REQ-FR-05/REQ-NFR-07 → Plan 4.1 → T020 → app route mounting"
+  - task_id: "T021"
+    description: "Test FEFO preview behavior"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/penyerahanService.test.js"
+          changes:
+            - line_start: 46
+              line_end: 143
+              change_type: "modified"
+              description: "Covered FEFO, expired, insufficient stock, no-write, and invalid status"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 62
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-FR-05", "REQ-BR-05", "REQ-BR-06"]
+      full_trace: "REQ-FR-05/REQ-BR-05/REQ-BR-06 → Plan 6.1 → T021"
+  - task_id: "T022"
+    description: "Test handover confirmation contract"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/pengajuan.test.js"
+          changes:
+            - line_start: 770
+              line_end: 940
+              change_type: "modified"
+              description: "Covered confirmation success, role, stock conflict, duplicate, and rollback"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 62
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-03"]
+      full_trace: "REQ-FR-05/REQ-NFR-03 → Plan 6.1 → T022"
+  - task_id: "T023"
+    description: "Test transaction rollback behavior"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/pengajuan.test.js"
+          changes:
+            - line_start: 878
+              line_end: 940
+              change_type: "modified"
+              description: "Covered synthetic mutation and duplicate rollback"
+        - file: "backend/tests/penyerahan.integration.test.js"
+          changes:
+            - line_start: 234
+              line_end: 280
+              change_type: "added"
+              description: "Covered real MySQL detail-trigger rollback"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm run test:integration"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-NFR-03"]
+      full_trace: "REQ-NFR-03 → Plan 6.1 → T023"
+  - task_id: "T024"
+    description: "Test detail access by role and owner"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/pengajuan.test.js"
+          changes:
+            - line_start: 644
+              line_end: 712
+              change_type: "modified"
+              description: "Covered laboran, owner, forbidden, 404, and invalid detail access"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test"
+        passed: 62
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-07"]
+      full_trace: "REQ-FR-05/REQ-NFR-07 → Plan 6.1 → T024"
+  - task_id: "T025"
+    description: "Create MySQL concurrency fixtures"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/penyerahan.integration.test.js"
+          changes:
+            - line_start: 69
+              line_end: 128
+              change_type: "added"
+              description: "Created isolated MySQL users, materials, batches, and pengajuan fixtures"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm run test:integration"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-NFR-03"]
+      full_trace: "REQ-NFR-03 → Plan 6.1 → T025"
+  - task_id: "T026"
+    description: "Verify concurrent confirmation with separate pool connections"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/penyerahan.integration.test.js"
+          changes:
+            - line_start: 150
+              line_end: 193
+              change_type: "added"
+              description: "Ran Promise.all against the real MySQL pool and asserted 1 success/1 409"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm run test:integration"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-NFR-03", "REQ-BR-04", "REQ-BR-06"]
+      full_trace: "REQ-NFR-03/REQ-BR-04/REQ-BR-06 → Plan 6.1 → T026"
+  - task_id: "T027"
+    description: "Verify batch allocations and mutation totals"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/penyerahan.integration.test.js"
+          changes:
+            - line_start: 195
+              line_end: 232
+              change_type: "added"
+              description: "Verified FEFO stock reductions and outbound mutation sum"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm run test:integration"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-FR-05", "REQ-BR-05", "REQ-NFR-03"]
+      full_trace: "REQ-FR-05/REQ-BR-05/REQ-NFR-03 → Plan 6.1 → T027"
+  - task_id: "T028"
+    description: "Verify rollback against MySQL"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/penyerahan.integration.test.js"
+          changes:
+            - line_start: 234
+              line_end: 280
+              change_type: "added"
+              description: "Used a detail insert trigger to verify status, stock, header, and mutations roll back"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm run test:integration"
+        passed: 3
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: ""
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-NFR-03", "REQ-BR-06"]
+      full_trace: "REQ-NFR-03/REQ-BR-06 → Plan 6.1 → T028"
+  - task_id: "T029"
+    description: "Run backend unit and MySQL integration suites"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/package.json"
+          changes:
+            - line_start: 9
+              line_end: 12
+              change_type: "modified"
+              description: "Added test:integration npm script"
+    verification:
+      build_passed: true
+      test_results:
+        command: "npm test; npm run test:integration"
+        passed: 65
+        failed: 0
+        skipped: 0
+        failures: []
+      notes: "62 Vitest unit/contract tests plus 3 MySQL integration tests."
+    upstream_trace:
+      plan_item: "6.1"
+      requirements: ["REQ-FR-05", "REQ-NFR-03", "REQ-NFR-07", "REQ-BR-04", "REQ-BR-05", "REQ-BR-06"]
+      full_trace: "Phase-6 requirements → T029 → unit and MySQL integration suites"
+pending_tasks: []
+untracked_changes: []
+traceability_chain:
+  - chain_id: "TRACE-PENYERAHAN-STEP1"
+    requirement: "REQ-FR-05"
+    plan_phase: "Phase-1"
+    plan_item: "1.1"
+    tasks: ["T001", "T002", "T003"]
+    files:
+      - "backend/database/migrations/003_mutasi_source_openapi_alignment.sql"
+      - "backend/database/migrations/schema.sql"
+      - "backend/database/seeders/seed.sql"
+      - "backend/src/services/batchService.js"
+      - "backend/src/services/penyerahanService.js"
+      - "backend/tests/batch.test.js"
+      - "backend/tests/penyerahanService.test.js"
+    status: "partial"
+  - chain_id: "TRACE-PENYERAHAN-STEP2"
+    requirement: "REQ-FR-05"
+    plan_phase: "Phase-2"
+    plan_item: "2.1"
+    tasks: ["T004", "T005", "T006", "T007", "T008"]
+    files:
+      - "backend/src/routes/pengajuanRoutes.js"
+      - "backend/src/controllers/pengajuanController.js"
+      - "backend/src/services/penyerahanService.js"
+      - "backend/tests/pengajuan.test.js"
+      - "backend/tests/penyerahanService.test.js"
+    status: "complete"
+  - chain_id: "TRACE-PENYERAHAN-STEP3"
+    requirement: "REQ-FR-05"
+    plan_phase: "Phase-3"
+    plan_item: "3.1"
+    tasks: ["T009", "T010", "T011", "T012", "T013", "T014", "T015", "T016"]
+    files:
+      - "backend/src/routes/pengajuanRoutes.js"
+      - "backend/src/controllers/pengajuanController.js"
+      - "backend/src/services/penyerahanService.js"
+      - "backend/tests/pengajuan.test.js"
+    status: "complete"
+  - chain_id: "TRACE-PENYERAHAN-STEP4"
+    requirement: "REQ-FR-05"
+    plan_phase: "Phase-4"
+    plan_item: "4.1"
+    tasks: ["T017", "T018", "T019", "T020"]
+    files:
+      - "backend/src/routes/penyerahanRoutes.js"
+      - "backend/src/controllers/penyerahanController.js"
+      - "backend/src/services/penyerahanService.js"
+      - "backend/src/app.js"
+      - "backend/tests/pengajuan.test.js"
+    status: "complete"
+  - chain_id: "TRACE-PENYERAHAN-STEP5"
+    requirement: "REQ-NFR-03"
+    plan_phase: "Step-5"
+    plan_item: "5.1"
+    tasks: ["T010", "T011", "T015", "T025", "T026"]
+    files:
+      - "backend/src/services/penyerahanService.js"
+      - "backend/database/migrations/004_unique_penyerahan_pengajuan.sql"
+      - "backend/database/migrations/schema.sql"
+      - "backend/tests/pengajuan.test.js"
+    status: "complete"
+  - chain_id: "TRACE-PENYERAHAN-STEP6"
+    requirement: "REQ-FR-05"
+    plan_phase: "Phase-6"
+    plan_item: "6.1"
+    tasks: ["T021", "T022", "T023", "T024", "T025", "T026", "T027", "T028", "T029"]
+    files:
+      - "backend/tests/penyerahanService.test.js"
+      - "backend/tests/pengajuan.test.js"
+      - "backend/tests/penyerahan.integration.test.js"
+      - "backend/package.json"
+    status: "complete"
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Integration fixtures are isolated by unique usernames and are cleaned after execution."
+  blocking_issues: []

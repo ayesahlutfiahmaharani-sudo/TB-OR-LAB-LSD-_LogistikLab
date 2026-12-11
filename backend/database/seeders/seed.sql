@@ -124,17 +124,17 @@ INSERT INTO kelola_stok (id_kelola, id_batch, id_pengguna, jumlah, alasan, waktu
 -- -----------------------------------------------------
 INSERT INTO mutasi_stok (id_mutasi, id_batch, id_pengguna, id_detail_penyerahan, id_pengembalian, id_kelola, jenis_mutasi, sumber, jumlah, waktu_mutasi) VALUES
 -- stok masuk & kelola stok awal
-(1,  10, 3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    2.00,    '2025-06-30 09:00:00'),
-(2,  6,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    6.00,    '2025-12-01 09:00:00'),
-(3,  3,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    5.00,    '2026-03-01 09:00:00'),
-(4,  1,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    10.00,   '2026-06-10 09:00:00'),
-(5,  10, 3, NULL, NULL, 1,    'keluar', 'kelola_stok',  2.00,    '2026-07-01 10:00:00'),
-(6,  4,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    2000.00, '2026-07-15 09:00:00'),
-(7,  7,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    500.00,  '2026-08-10 09:00:00'),
-(8,  8,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    100.00,  '2026-08-10 09:05:00'),
-(9,  5,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    100.00,  '2026-09-01 09:00:00'),
-(10, 9,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    10.00,   '2026-09-20 09:00:00'),
-(11, 2,  3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    10.00,   '2026-10-05 09:00:00'),
+(1,  10, 3, NULL, NULL, NULL, 'masuk',  'batch_baru',    2.00,    '2025-06-30 09:00:00'),
+(2,  6,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    6.00,    '2025-12-01 09:00:00'),
+(3,  3,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    5.00,    '2026-03-01 09:00:00'),
+(4,  1,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    10.00,   '2026-06-10 09:00:00'),
+(5,  10, 3, NULL, NULL, 1,    'keluar', 'penyesuaian',  2.00,    '2026-07-01 10:00:00'),
+(6,  4,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    2000.00, '2026-07-15 09:00:00'),
+(7,  7,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    500.00,  '2026-08-10 09:00:00'),
+(8,  8,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    100.00,  '2026-08-10 09:05:00'),
+(9,  5,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    100.00,  '2026-09-01 09:00:00'),
+(10, 9,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    10.00,   '2026-09-20 09:00:00'),
+(11, 2,  3, NULL, NULL, NULL, 'masuk',  'batch_baru',    10.00,   '2026-10-05 09:00:00'),
 -- penyerahan 1 (Kimia Dasar)
 (12, 1,  3, 1,    NULL, NULL, 'keluar', 'penyerahan',   2.00,    '2026-10-14 07:30:00'),
 (13, 3,  3, 2,    NULL, NULL, 'keluar', 'penyerahan',   1.00,    '2026-10-14 07:30:00'),
@@ -146,13 +146,13 @@ INSERT INTO mutasi_stok (id_mutasi, id_batch, id_pengguna, id_detail_penyerahan,
 (18, 1,  3, NULL, 1,    NULL, 'masuk',  'pengembalian', 0.50,    '2026-10-14 15:30:00'),
 (19, 4,  3, NULL, 2,    NULL, 'masuk',  'pengembalian', 50.00,   '2026-10-14 15:30:00'),
 -- kelola stok HCl tumpah
-(20, 3,  3, NULL, NULL, 2,    'keluar', 'kelola_stok',  0.50,    '2026-11-05 11:00:00'),
+(20, 3,  3, NULL, NULL, 2,    'keluar', 'penyesuaian',  0.50,    '2026-11-05 11:00:00'),
 -- stok masuk batch fenolftalein baru
-(21, 11, 3, NULL, NULL, NULL, 'masuk',  'stok_masuk',    6.00,    '2026-11-15 09:00:00'),
+(21, 11, 3, NULL, NULL, NULL, 'masuk',  'batch_baru',    6.00,    '2026-11-15 09:00:00'),
 -- penyerahan 2 (Kimia Analitik)
 (22, 4,  3, 7,    NULL, NULL, 'keluar', 'penyerahan',   250.00,  '2026-11-18 07:30:00'),
 (23, 5,  3, 8,    NULL, NULL, 'keluar', 'penyerahan',   20.00,   '2026-11-18 07:30:00'),
 (24, 7,  3, 9,    NULL, NULL, 'keluar', 'penyerahan',   100.00,  '2026-11-18 07:30:00'),
 (25, 6,  3, 10,   NULL, NULL, 'keluar', 'penyerahan',   1.00,    '2026-11-18 07:30:00'),
 -- kelola stok fenolftalein kedaluwarsa
-(26, 6,  3, NULL, NULL, 3,    'keluar', 'kelola_stok',  3.00,    '2026-12-01 09:00:00');
+(26, 6,  3, NULL, NULL, 3,    'keluar', 'penyesuaian',  3.00,    '2026-12-01 09:00:00');

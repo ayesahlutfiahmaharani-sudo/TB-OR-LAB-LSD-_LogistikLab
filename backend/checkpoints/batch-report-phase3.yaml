@@ -1,0 +1,144 @@
+batch_id: "B03"
+completed_tasks: ["T009", "T010", "T011", "T012", "T013", "T014", "T015", "T016"]
+blocked_tasks: []
+files_changed:
+  T009:
+    - file: "backend/src/routes/pengajuanRoutes.js"
+      change_type: "modified"
+      description: "Added laboran-only POST confirmation route"
+    - file: "backend/src/controllers/pengajuanController.js"
+      change_type: "modified"
+      description: "Added confirmation controller"
+  T010:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added transaction and pengajuan FOR UPDATE lock"
+  T011:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added deterministic candidate-batch locking"
+  T012:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Recomputed live FEFO allocations"
+  T013:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added defensive stock updates and detail inserts"
+  T014:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added outbound penyerahan mutations"
+  T015:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added conditional diserahkan update and commit"
+  T016:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added rollback and connection release"
+  T022:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Added confirmation, insufficient-stock, duplicate, and rollback tests"
+upstream_artifacts_consumed:
+  T009:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "POST /pengajuan/{id_pengajuan}/penyerahan contract"
+  T010:
+    - artifact: "backend/implementation-plan-penyerahan-fefo.md"
+      used_for: "Transaction, lock, and rollback requirements"
+  T013:
+    - artifact: "backend/database/migrations/schema.sql"
+      used_for: "penyerahan, detail_penyerahan, and batch_bahan tables"
+  T014:
+    - artifact: "backend/database/migrations/schema.sql"
+      used_for: "mutasi_stok fields and penyerahan source"
+evidence_mapping:
+  T010:
+    - upstream: "implementation-plan-penyerahan-fefo.md#Fase-3"
+      output: "backend/src/services/penyerahanService.js"
+      evidence: "pengajuan.test.js#Konfirmasi penyerahan FEFO"
+  T016:
+    - upstream: "implementation-plan-penyerahan-fefo.md#T016"
+      output: "backend/src/services/penyerahanService.js"
+      evidence: "pengajuan.test.js#rolls back when mutation insert fails"
+traceability:
+  - requirement: "REQ-FR-05"
+    plan_item: "3.1"
+    task: "T009"
+    files: ["backend/src/routes/pengajuanRoutes.js", "backend/src/controllers/pengajuanController.js"]
+    status: "completed"
+  - requirement: "REQ-BR-04"
+    plan_item: "3.1"
+    task: "T010"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-BR-05"
+    plan_item: "3.1"
+    task: "T012"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-BR-06"
+    plan_item: "3.1"
+    task: "T013"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-07"
+    plan_item: "3.1"
+    task: "T014"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "Live MySQL row-lock concurrency was not executed; Vitest currently verifies transaction behavior through mocks."
+test_results:
+  T009:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
+  T010:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
+  T011:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
+  T012:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
+  T013:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
+  T014:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
+  T015:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
+  T016:
+    command: "npm test"
+    passed: 56
+    failed: 0
+    skipped: 0
+    failures: []
