@@ -106,7 +106,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm run dev
 ```
 
-Server melayani API pada `http://localhost:3000/api/v1`; endpoint pemeriksaan awal tersedia di `http://localhost:3000/health`. `npm start` menjalankan server tanpa mode watch, sedangkan `npm test` menjalankan unit/contract test.
+Server melayani API pada `http://localhost:3000/api/v1`; Swagger UI tersedia di `http://localhost:3000/api-docs/` dan spesifikasi JSON di `http://localhost:3000/api-docs/openapi.json`. UI menggunakan kontrak `docs/api/openapi.yaml` yang sama. Endpoint pemeriksaan awal tersedia di `http://localhost:3000/health`. `npm start` menjalankan server tanpa mode watch, sedangkan `npm test` menjalankan unit/contract test.
 
 Tes integrasi MySQL nyata dijalankan terpisah pada database khusus yang namanya berakhiran `_test` dan sudah memiliki schema:
 

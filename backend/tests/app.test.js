@@ -40,6 +40,24 @@ describe('Express app', () => {
     });
   });
 
+  it('serves the OpenAPI contract as JSON', async () => {
+    const response = await request(app).get('/api-docs/openapi.json');
+
+    expect(response.status).toBe(200);
+    expect(response.body.info.title).toBe('LogistikLab API');
+    expect(response.body.paths['/auth/login']).toBeDefined();
+  });
+
+  it('serves the Swagger UI for API documentation', async () => {
+    const response = await request(app).get('/api-docs/');
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain('LogistikLab API Docs');
+    expect(response.headers['content-security-policy']).toContain(
+      "script-src 'self' 'unsafe-inline'",
+    );
+  });
+
   it('returns the standard error shape for unknown routes', async () => {
     const response = await request(app).get('/api/v1/not-implemented');
 
