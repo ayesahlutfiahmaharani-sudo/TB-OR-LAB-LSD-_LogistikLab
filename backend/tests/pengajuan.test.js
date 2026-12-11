@@ -129,6 +129,104 @@ describe('Pengajuan Zod contracts', () => {
 });
 
 describe('Pengajuan endpoints', () => {
+  it('allows laboran to preview FEFO allocations without stock writes', async () => {
+    pool.execute.mockImplementation(async (sql) => {
+      if (sql.includes('auth_token_revocations')) return [[], undefined];
+      if (sql.includes('FROM pengguna WHERE id_pengguna = ?')) {
+        return [[{ ...user, peran: 'laboran' }], undefined];
+      }
+      if (sql.includes('FROM pengajuan') && sql.includes('WHERE id_pengajuan = ?')) {
+        return [[{ id_pengajuan: 5, status: 'disetujui' }], undefined];
+      }
+      if (sql.includes('FROM detail_pengajuan dp')) {
+        return [[{
+          id_detail_pengajuan: 11,
+          id_bahan: 1,
+          jumlah_disetujui: '5.00',
+          nama_bahan: 'Asam asetat',
+          satuan: 'liter',
+        }], undefined];
+      }
+      if (sql.includes('FROM batch_bahan bb')) {
+        return [[
+          {
+            id_batch: 3,
+            kode_batch: 'B-3',
+            stok_sisa: '3.00',
+            tanggal_kedaluwarsa: '2026-12-20',
+            lokasi_simpan: 'Rak A',
+          },
+          {
+            id_batch: 4,
+            kode_batch: 'B-4',
+            stok_sisa: '2.00',
+            tanggal_kedaluwarsa: '2027-01-10',
+            lokasi_simpan: 'Rak B',
+          },
+        ], undefined];
+      }
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+
+    const response = await request(app)
+      .get('/api/v1/pengajuan/5/rencana-penyerahan')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data).toEqual({
+      id_pengajuan: 5,
+      item: [{
+        id_detail_pengajuan: 11,
+        bahan: { id_bahan: 1, nama_bahan: 'Asam asetat', satuan: 'liter' },
+        jumlah_disetujui: 5,
+        alokasi: [
+          {
+            id_batch: 3,
+            kode_batch: 'B-3',
+            tanggal_kedaluwarsa: '2026-12-20',
+            lokasi_simpan: 'Rak A',
+            jumlah_ambil: 3,
+          },
+          {
+            id_batch: 4,
+            kode_batch: 'B-4',
+            tanggal_kedaluwarsa: '2027-01-10',
+            lokasi_simpan: 'Rak B',
+            jumlah_ambil: 2,
+          },
+        ],
+      }],
+    });
+    expect(pool.execute.mock.calls.some(([sql]) => /INSERT|UPDATE|DELETE/i.test(sql))).toBe(false);
+  });
+
+  it('rejects preview for dosen_asisten and invalid pengajuan status', async () => {
+    mockUser('dosen_asisten');
+
+    const roleResponse = await request(app)
+      .get('/api/v1/pengajuan/5/rencana-penyerahan')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(roleResponse.status).toBe(403);
+
+    pool.execute.mockImplementation(async (sql) => {
+      if (sql.includes('auth_token_revocations')) return [[], undefined];
+      if (sql.includes('FROM pengguna WHERE id_pengguna = ?')) {
+        return [[{ ...user, peran: 'laboran' }], undefined];
+      }
+      if (sql.includes('FROM pengajuan') && sql.includes('WHERE id_pengajuan = ?')) {
+        return [[{ id_pengajuan: 5, status: 'ditolak' }], undefined];
+      }
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+
+    const statusResponse = await request(app)
+      .get('/api/v1/pengajuan/5/rencana-penyerahan')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(statusResponse.status).toBe(409);
+  });
+
   it('requires authentication for pengajuan routes', async () => {
     const response = await request(app).get('/api/v1/pengajuan');
 
@@ -195,6 +293,93 @@ describe('Pengajuan endpoints', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.pengaju.id_pengguna).toBe(18);
+  });
+
+  it('lists all submissions for laboran with status and date filters', async () => {
+    const queryHandler = vi.fn(async (sql) => {
+      if (sql.includes('COUNT(*) AS total')) return [[{ total: 2 }], undefined];
+      if (sql.includes('FROM pengajuan p')) {
+        return [[
+          {
+            id_pengajuan: 5,
+            id_pengaju: 17,
+            id_verifikator: null,
+            mata_praktikum: 'Kimia Dasar',
+            tanggal_praktikum: '2026-12-15',
+            tanggal_pengajuan: '2026-12-10',
+            status: 'disetujui',
+            keterangan: null,
+            nama_pengaju: 'Ayu Pratiwi',
+            username_pengaju: 'ayu.pratiwi',
+            nama_verifikator: null,
+            username_verifikator: null,
+          },
+          {
+            id_pengajuan: 6,
+            id_pengaju: 18,
+            id_verifikator: null,
+            mata_praktikum: 'Fisika Dasar',
+            tanggal_praktikum: '2026-12-16',
+            tanggal_pengajuan: '2026-12-11',
+            status: 'dibatalkan',
+            keterangan: null,
+            nama_pengaju: 'Pengguna Lain',
+            username_pengaju: 'pengguna.lain',
+            nama_verifikator: null,
+            username_verifikator: null,
+          },
+        ], undefined];
+      }
+      if (sql.includes('FROM detail_pengajuan dp')) return [[], undefined];
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+    mockUser('laboran', queryHandler);
+
+    const response = await request(app)
+      .get('/api/v1/pengajuan?status=disetujui&tanggal_praktikum_dari=2026-12-01&tanggal_praktikum_sampai=2026-12-31&page=2&limit=50')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.meta).toEqual({ page: 2, limit: 50, total: 2 });
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.status = ?'))).toBe(true);
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.tanggal_praktikum >= ?'))).toBe(true);
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.tanggal_praktikum <= ?'))).toBe(true);
+    expect(queryHandler.mock.calls.some(([sql]) => sql.includes('p.id_pengaju = ?'))).toBe(false);
+  });
+
+  it('rejects invalid status and reversed history date range', async () => {
+    const queryHandler = mockUser('dosen_asisten');
+
+    const invalidStatus = await request(app)
+      .get('/api/v1/pengajuan?status=tidak-ada')
+      .set('Authorization', `Bearer ${token()}`);
+    expect(invalidStatus.status).toBe(422);
+
+    const reversedRange = await request(app)
+      .get('/api/v1/pengajuan?tanggal_praktikum_dari=2026-12-20&tanggal_praktikum_sampai=2026-12-10')
+      .set('Authorization', `Bearer ${token()}`);
+    expect(reversedRange.status).toBe(422);
+    expect(queryHandler).not.toHaveBeenCalled();
+  });
+
+  it('normalizes pagination and rejects limit above 100', async () => {
+    const queryHandler = mockUser('dosen_asisten', vi.fn(async (sql) => {
+      if (sql.includes('COUNT(*) AS total')) return [[{ total: 0 }], undefined];
+      if (sql.includes('FROM pengajuan p')) return [[[]][0], undefined];
+      throw new Error(`Unexpected query: ${sql}`);
+    }));
+
+    const response = await request(app)
+      .get('/api/v1/pengajuan?page=3&limit=100')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.meta).toEqual({ page: 3, limit: 100, total: 0 });
+
+    const invalidLimit = await request(app)
+      .get('/api/v1/pengajuan?limit=101')
+      .set('Authorization', `Bearer ${token()}`);
+    expect(invalidLimit.status).toBe(422);
   });
 
   it('lists only the owner submissions for dosen_asisten', async () => {
@@ -309,6 +494,106 @@ describe('Pengajuan endpoints', () => {
       .set('Authorization', `Bearer ${token()}`);
 
     expect(detailResponse.status).toBe(403);
+  });
+
+  it('cancels an owned submitted pengajuan atomically', async () => {
+    const connection = {
+      execute: vi.fn(async (sql) => {
+        if (sql.includes('SELECT id_pengajuan, id_pengaju, status')) {
+          return [[{ id_pengajuan: 5, id_pengaju: 17, status: 'diajukan' }], undefined];
+        }
+        if (sql.includes("UPDATE pengajuan SET status = 'dibatalkan'")) {
+          return [{ affectedRows: 1 }, undefined];
+        }
+        if (sql.includes('WHERE p.id_pengajuan = ?')) {
+          return [[{
+            id_pengajuan: 5,
+            id_pengaju: 17,
+            id_verifikator: null,
+            mata_praktikum: 'Kimia Dasar',
+            tanggal_praktikum: '2026-12-15',
+            tanggal_pengajuan: '2026-12-10',
+            status: 'dibatalkan',
+            keterangan: null,
+            nama_pengaju: 'Ayu Pratiwi',
+          }], undefined];
+        }
+        if (sql.includes('FROM detail_pengajuan dp')) return [[], undefined];
+        throw new Error(`Unexpected query: ${sql}`);
+      }),
+      beginTransaction: vi.fn(),
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      release: vi.fn(),
+    };
+    pool.getConnection.mockResolvedValue(connection);
+    mockUser('dosen_asisten');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe('success');
+    expect(response.body.data.status).toBe('dibatalkan');
+    expect(connection.beginTransaction).toHaveBeenCalled();
+    expect(connection.commit).toHaveBeenCalled();
+  });
+
+  it('rejects cancellation for a laboran role', async () => {
+    mockUser('laboran');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(403);
+  });
+
+  it('returns 403 when cancellation is attempted by a non-owner', async () => {
+    const connection = {
+      execute: vi.fn(async (sql) => {
+        if (sql.includes('SELECT id_pengajuan, id_pengaju, status')) {
+          return [[{ id_pengajuan: 5, id_pengaju: 18, status: 'diajukan' }], undefined];
+        }
+        throw new Error(`Unexpected query: ${sql}`);
+      }),
+      beginTransaction: vi.fn(),
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      release: vi.fn(),
+    };
+    pool.getConnection.mockResolvedValue(connection);
+    mockUser('dosen_asisten');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(403);
+    expect(connection.rollback).toHaveBeenCalled();
+  });
+
+  it('returns 404 when cancellation targets a missing pengajuan', async () => {
+    const connection = {
+      execute: vi.fn(async (sql) => {
+        if (sql.includes('SELECT id_pengajuan, id_pengaju, status')) return [[], undefined];
+        throw new Error(`Unexpected query: ${sql}`);
+      }),
+      beginTransaction: vi.fn(),
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      release: vi.fn(),
+    };
+    pool.getConnection.mockResolvedValue(connection);
+    mockUser('dosen_asisten');
+
+    const response = await request(app)
+      .post('/api/v1/pengajuan/5/batal')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(404);
+    expect(connection.rollback).toHaveBeenCalled();
   });
 
   it('returns 409 for cancellation of an already processed pengajuan', async () => {
@@ -537,6 +822,410 @@ describe('Pengajuan endpoints', () => {
         expect.objectContaining({ field: 'detail' }),
       ]),
     );
+  });
+
+  describe('Detail penyerahan', () => {
+    it('requires authentication', async () => {
+      const response = await request(app).get('/api/v1/penyerahan/30');
+
+      expect(response.status).toBe(401);
+    });
+
+    it('allows laboran to view all penyerahan details', async () => {
+      pool.execute.mockImplementation(async (sql) => {
+        if (sql.includes('auth_token_revocations')) return [[], undefined];
+        if (sql.includes('FROM pengguna WHERE id_pengguna = ?')) {
+          return [[{ ...user, peran: 'laboran' }], undefined];
+        }
+        if (sql.includes('FROM penyerahan p')) {
+          return [[{
+            id_penyerahan: 30,
+            id_pengajuan: 5,
+            waktu_penyerahan: '2026-12-11 03:00:00',
+            id_pengguna: 17,
+            nama_petugas: 'Ayu Pratiwi',
+            id_pengaju: 18,
+          }], undefined];
+        }
+        if (sql.includes('FROM detail_penyerahan dp')) {
+          return [[{
+            id_detail_penyerahan: 40,
+            id_detail_pengajuan: 11,
+            id_batch: 3,
+            kode_batch: 'B-3',
+            jumlah_diserahkan: '3.50',
+          }], undefined];
+        }
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+
+      const response = await request(app)
+        .get('/api/v1/penyerahan/30')
+        .set('Authorization', `Bearer ${token()}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body.data).toEqual({
+        id_penyerahan: 30,
+        id_pengajuan: 5,
+        waktu_penyerahan: new Date('2026-12-11 03:00:00').toISOString(),
+        petugas: { id_pengguna: 17, nama: 'Ayu Pratiwi' },
+        detail: [{
+          id_detail_penyerahan: 40,
+          id_detail_pengajuan: 11,
+          id_batch: 3,
+          kode_batch: 'B-3',
+          jumlah_diserahkan: 3.5,
+        }],
+      });
+    });
+
+    it('allows the owner and rejects another dosen/asisten', async () => {
+      const queryHandler = vi.fn(async (sql) => {
+        if (sql.includes('auth_token_revocations')) return [[], undefined];
+        if (sql.includes('FROM pengguna WHERE id_pengguna = ?')) {
+          return [[{ ...user, peran: 'dosen_asisten' }], undefined];
+        }
+        if (sql.includes('FROM penyerahan p')) {
+          return [[{
+            id_penyerahan: 30,
+            id_pengajuan: 5,
+            waktu_penyerahan: '2026-12-11 03:00:00',
+            id_pengguna: 17,
+            nama_petugas: 'Ayu Pratiwi',
+            id_pengaju: 17,
+          }], undefined];
+        }
+        if (sql.includes('FROM detail_penyerahan dp')) return [[], undefined];
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+      pool.execute.mockImplementation(queryHandler);
+
+      const ownerResponse = await request(app)
+        .get('/api/v1/penyerahan/30')
+        .set('Authorization', `Bearer ${token()}`);
+      expect(ownerResponse.status).toBe(200);
+
+      pool.execute.mockImplementation(async (sql) => {
+        if (sql.includes('auth_token_revocations')) return [[], undefined];
+        if (sql.includes('FROM pengguna WHERE id_pengguna = ?')) {
+          return [[{ ...user, peran: 'dosen_asisten' }], undefined];
+        }
+        if (sql.includes('FROM penyerahan p')) {
+          return [[{
+            id_penyerahan: 30,
+            id_pengajuan: 5,
+            waktu_penyerahan: '2026-12-11 03:00:00',
+            id_pengguna: 17,
+            nama_petugas: 'Ayu Pratiwi',
+            id_pengaju: 18,
+          }], undefined];
+        }
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+
+      const otherResponse = await request(app)
+        .get('/api/v1/penyerahan/30')
+        .set('Authorization', `Bearer ${token()}`);
+      expect(otherResponse.status).toBe(403);
+    });
+
+    it('returns 404 for missing penyerahan and 422 for invalid id', async () => {
+      mockUser('laboran');
+      pool.execute.mockImplementation(async (sql) => {
+        if (sql.includes('auth_token_revocations')) return [[], undefined];
+        if (sql.includes('FROM pengguna WHERE id_pengguna = ?')) {
+          return [[{ ...user, peran: 'laboran' }], undefined];
+        }
+        if (sql.includes('FROM penyerahan p')) return [[], undefined];
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+
+      const missing = await request(app)
+        .get('/api/v1/penyerahan/999')
+        .set('Authorization', `Bearer ${token()}`);
+      expect(missing.status).toBe(404);
+
+      const invalid = await request(app)
+        .get('/api/v1/penyerahan/0')
+        .set('Authorization', `Bearer ${token()}`);
+      expect(invalid.status).toBe(422);
+    });
+  });
+
+  describe('Konfirmasi penyerahan FEFO', () => {
+    it('requires laboran role and confirms atomically across multiple batches', async () => {
+      mockUser('dosen_asisten');
+      const forbidden = await request(app)
+        .post('/api/v1/pengajuan/5/penyerahan')
+        .set('Authorization', `Bearer ${token()}`);
+      expect(forbidden.status).toBe(403);
+
+      const execute = vi.fn(async (sql) => {
+        if (sql.includes('FROM pengajuan') && sql.includes('FOR UPDATE')) {
+          return [[{ id_pengajuan: 5, status: 'disetujui' }], undefined];
+        }
+        if (sql.includes('FROM detail_pengajuan dp') && sql.includes('FOR UPDATE')) {
+          return [[{
+            id_detail_pengajuan: 11,
+            id_bahan: 1,
+            jumlah_disetujui: '5.00',
+          }], undefined];
+        }
+        if (sql.includes('FROM batch_bahan') && sql.includes('FOR UPDATE')) {
+          return [[
+            { id_batch: 3, kode_batch: 'B-3', stok_sisa: '3.00', tanggal_kedaluwarsa: '2026-12-20' },
+            { id_batch: 4, kode_batch: 'B-4', stok_sisa: '4.00', tanggal_kedaluwarsa: '2027-01-10' },
+          ], undefined];
+        }
+        if (sql.includes('INSERT INTO penyerahan')) {
+          return [{ insertId: 30 }, undefined];
+        }
+        if (sql.includes('UPDATE batch_bahan')) {
+          return [{ affectedRows: 1 }, undefined];
+        }
+        if (sql.includes('INSERT INTO detail_penyerahan')) {
+          return [{ insertId: 40 }, undefined];
+        }
+        if (sql.includes('INSERT INTO mutasi_stok')) {
+          return [{ insertId: 50 }, undefined];
+        }
+        if (sql.includes('UPDATE pengajuan') && sql.includes("status = 'diserahkan'")) {
+          return [{ affectedRows: 1 }, undefined];
+        }
+        if (sql.includes('FROM penyerahan p')) {
+          return [[{
+            id_penyerahan: 30,
+            id_pengajuan: 5,
+            waktu_penyerahan: '2026-12-11 03:00:00',
+            id_pengguna: 17,
+            nama_petugas: 'Ayu Pratiwi',
+          }], undefined];
+        }
+        if (sql.includes('FROM detail_penyerahan dp')) {
+          return [[
+            { id_detail_penyerahan: 40, id_detail_pengajuan: 11, id_batch: 3, kode_batch: 'B-3', jumlah_diserahkan: '3.00' },
+            { id_detail_penyerahan: 41, id_detail_pengajuan: 11, id_batch: 4, kode_batch: 'B-4', jumlah_diserahkan: '2.00' },
+          ], undefined];
+        }
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+      const connection = {
+        execute,
+        beginTransaction: vi.fn(),
+        commit: vi.fn(),
+        rollback: vi.fn(),
+        release: vi.fn(),
+      };
+      pool.getConnection.mockResolvedValue(connection);
+      mockUser('laboran');
+
+      const response = await request(app)
+        .post('/api/v1/pengajuan/5/penyerahan')
+        .set('Authorization', `Bearer ${token()}`);
+
+      expect(response.status).toBe(201);
+      expect(response.body.data.detail).toHaveLength(2);
+      expect(connection.commit).toHaveBeenCalled();
+      expect(connection.rollback).not.toHaveBeenCalled();
+    });
+
+    it('returns 409 and rolls back for insufficient stock', async () => {
+      const execute = vi.fn(async (sql) => {
+        if (sql.includes('FROM pengajuan') && sql.includes('FOR UPDATE')) {
+          return [[{ id_pengajuan: 5, status: 'disetujui_sebagian' }], undefined];
+        }
+        if (sql.includes('FROM detail_pengajuan dp') && sql.includes('FOR UPDATE')) {
+          return [[{ id_detail_pengajuan: 11, id_bahan: 1, jumlah_disetujui: '5.00' }], undefined];
+        }
+        if (sql.includes('FROM batch_bahan') && sql.includes('FOR UPDATE')) {
+          return [[{ id_batch: 3, kode_batch: 'B-3', stok_sisa: '2.00', tanggal_kedaluwarsa: null }], undefined];
+        }
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+      const connection = {
+        execute,
+        beginTransaction: vi.fn(),
+        commit: vi.fn(),
+        rollback: vi.fn(),
+        release: vi.fn(),
+      };
+      pool.getConnection.mockResolvedValue(connection);
+      mockUser('laboran');
+
+      const response = await request(app)
+        .post('/api/v1/pengajuan/5/penyerahan')
+        .set('Authorization', `Bearer ${token()}`);
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toBe('Stok tidak mencukupi untuk penyerahan');
+      expect(connection.rollback).toHaveBeenCalled();
+      expect(connection.commit).not.toHaveBeenCalled();
+    });
+
+    it('rolls back when mutation insert fails', async () => {
+      const execute = vi.fn(async (sql) => {
+        if (sql.includes('FROM pengajuan') && sql.includes('FOR UPDATE')) {
+          return [[{ id_pengajuan: 5, status: 'disetujui' }], undefined];
+        }
+        if (sql.includes('FROM detail_pengajuan dp') && sql.includes('FOR UPDATE')) {
+          return [[{ id_detail_pengajuan: 11, id_bahan: 1, jumlah_disetujui: '1.00' }], undefined];
+        }
+        if (sql.includes('FROM batch_bahan') && sql.includes('FOR UPDATE')) {
+          return [[{ id_batch: 3, kode_batch: 'B-3', stok_sisa: '5.00', tanggal_kedaluwarsa: null }], undefined];
+        }
+        if (sql.includes('INSERT INTO penyerahan')) return [{ insertId: 30 }, undefined];
+        if (sql.includes('UPDATE batch_bahan')) return [{ affectedRows: 1 }, undefined];
+        if (sql.includes('INSERT INTO detail_penyerahan')) return [{ insertId: 40 }, undefined];
+        if (sql.includes('INSERT INTO mutasi_stok')) throw new Error('synthetic mutation failure');
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+      const connection = {
+        execute,
+        beginTransaction: vi.fn(),
+        commit: vi.fn(),
+        rollback: vi.fn(),
+        release: vi.fn(),
+      };
+      pool.getConnection.mockResolvedValue(connection);
+      mockUser('laboran');
+
+      const response = await request(app)
+        .post('/api/v1/pengajuan/5/penyerahan')
+        .set('Authorization', `Bearer ${token()}`);
+
+      expect(response.status).toBe(500);
+      expect(connection.rollback).toHaveBeenCalled();
+      expect(connection.commit).not.toHaveBeenCalled();
+    });
+
+    it('rejects a second confirmation and rolls back', async () => {
+      const connection = {
+        execute: vi.fn(async (sql) => {
+          if (sql.includes('FROM pengajuan') && sql.includes('FOR UPDATE')) {
+            return [[{ id_pengajuan: 5, status: 'diserahkan' }], undefined];
+          }
+          throw new Error(`Unexpected query: ${sql}`);
+        }),
+        beginTransaction: vi.fn(),
+        commit: vi.fn(),
+        rollback: vi.fn(),
+        release: vi.fn(),
+      };
+      pool.getConnection.mockResolvedValue(connection);
+      mockUser('laboran');
+
+      const response = await request(app)
+        .post('/api/v1/pengajuan/5/penyerahan')
+        .set('Authorization', `Bearer ${token()}`);
+
+      expect(response.status).toBe(409);
+      expect(connection.rollback).toHaveBeenCalled();
+    });
+
+    it('serializes two concurrent confirmations into one success and one 409', async () => {
+      let sharedStatus = 'disetujui';
+      let requestIndex = 0;
+
+      const makeConnection = () => {
+        const index = requestIndex++;
+        return {
+          execute: vi.fn(async (sql) => {
+            if (sql.includes('FROM pengajuan') && sql.includes('FOR UPDATE')) {
+              if (index === 1) {
+                await new Promise((resolve) => setTimeout(resolve, 20));
+              }
+              return [[{ id_pengajuan: 5, status: sharedStatus }], undefined];
+            }
+            if (sql.includes('FROM detail_pengajuan dp') && sql.includes('FOR UPDATE')) {
+              return [[{ id_detail_pengajuan: 11, id_bahan: 1, jumlah_disetujui: '1.00' }], undefined];
+            }
+            if (sql.includes('FROM batch_bahan') && sql.includes('FOR UPDATE')) {
+              return [[{ id_batch: 3, kode_batch: 'B-3', stok_sisa: '5.00', tanggal_kedaluwarsa: null }], undefined];
+            }
+            if (sql.includes('INSERT INTO penyerahan')) return [{ insertId: 30 + index }, undefined];
+            if (sql.includes('UPDATE batch_bahan')) return [{ affectedRows: 1 }, undefined];
+            if (sql.includes('INSERT INTO detail_penyerahan')) return [{ insertId: 40 + index }, undefined];
+            if (sql.includes('INSERT INTO mutasi_stok')) return [{ insertId: 50 + index }, undefined];
+            if (sql.includes('UPDATE pengajuan') && sql.includes("status = 'diserahkan'")) {
+              sharedStatus = 'diserahkan';
+              return [{ affectedRows: 1 }, undefined];
+            }
+            if (sql.includes('FROM penyerahan p')) {
+              return [[{
+                id_penyerahan: 30 + index,
+                id_pengajuan: 5,
+                waktu_penyerahan: '2026-12-11 03:00:00',
+                id_pengguna: 17,
+                nama_petugas: 'Ayu Pratiwi',
+              }], undefined];
+            }
+            if (sql.includes('FROM detail_penyerahan dp')) {
+              return [[{
+                id_detail_penyerahan: 40 + index,
+                id_detail_pengajuan: 11,
+                id_batch: 3,
+                kode_batch: 'B-3',
+                jumlah_diserahkan: '1.00',
+              }], undefined];
+            }
+            throw new Error(`Unexpected query: ${sql}`);
+          }),
+          beginTransaction: vi.fn(),
+          commit: vi.fn(),
+          rollback: vi.fn(),
+          release: vi.fn(),
+        };
+      };
+
+      pool.getConnection
+        .mockImplementationOnce(async () => makeConnection())
+        .mockImplementationOnce(async () => makeConnection());
+      mockUser('laboran');
+
+      const [first, second] = await Promise.all([
+        request(app).post('/api/v1/pengajuan/5/penyerahan').set('Authorization', `Bearer ${token()}`),
+        request(app).post('/api/v1/pengajuan/5/penyerahan').set('Authorization', `Bearer ${token()}`),
+      ]);
+
+      expect([first.status, second.status].sort()).toEqual([201, 409]);
+    });
+
+    it('maps the database unique-constraint duplicate to 409', async () => {
+      const execute = vi.fn(async (sql) => {
+        if (sql.includes('FROM pengajuan') && sql.includes('FOR UPDATE')) {
+          return [[{ id_pengajuan: 5, status: 'disetujui' }], undefined];
+        }
+        if (sql.includes('FROM detail_pengajuan dp') && sql.includes('FOR UPDATE')) {
+          return [[{ id_detail_pengajuan: 11, id_bahan: 1, jumlah_disetujui: '1.00' }], undefined];
+        }
+        if (sql.includes('FROM batch_bahan') && sql.includes('FOR UPDATE')) {
+          return [[{ id_batch: 3, kode_batch: 'B-3', stok_sisa: '5.00', tanggal_kedaluwarsa: null }], undefined];
+        }
+        if (sql.includes('INSERT INTO penyerahan')) {
+          const error = new Error('duplicate');
+          error.code = 'ER_DUP_ENTRY';
+          throw error;
+        }
+        throw new Error(`Unexpected query: ${sql}`);
+      });
+      const connection = {
+        execute,
+        beginTransaction: vi.fn(),
+        commit: vi.fn(),
+        rollback: vi.fn(),
+        release: vi.fn(),
+      };
+      pool.getConnection.mockResolvedValue(connection);
+      mockUser('laboran');
+
+      const response = await request(app)
+        .post('/api/v1/pengajuan/5/penyerahan')
+        .set('Authorization', `Bearer ${token()}`);
+
+      expect(response.status).toBe(409);
+      expect(response.body.message).toBe('Pengajuan sudah memiliki penyerahan');
+      expect(connection.rollback).toHaveBeenCalled();
+    });
   });
 
   it.each([

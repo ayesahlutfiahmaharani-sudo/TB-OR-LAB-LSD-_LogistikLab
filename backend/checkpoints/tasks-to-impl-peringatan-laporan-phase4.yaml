@@ -1,0 +1,133 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-peringatan-laporan.md"
+  phase: "Phase-4"
+  last_updated: "2026-12-11"
+
+summary:
+  total_tasks: 6
+  completed_tasks: 6
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T010"
+    description: "Implementasikan validasi dan periode ganjil/genap"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/laporanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Validasi tahun ajaran berurutan dan batas semester."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 84
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-08"]
+
+  - task_id: "T011"
+    description: "Hitung stok awal"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/laporanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Hitung saldo masuk dikurangi keluar sebelum semester."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 84
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-08", "REQ-NFR-03"]
+
+  - task_id: "T012"
+    description: "Hitung total dan rincian sumber semester"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/laporanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Agregasi masuk/keluar dan rincian sumber dalam rentang semester."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 84
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-08", "REQ-NFR-03"]
+
+  - task_id: "T013"
+    description: "Hitung stok akhir dan mapper laporan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/laporanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Terapkan rumus stok_awal + masuk - keluar."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 84
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "4.1"
+      requirements: ["REQ-FR-08", "REQ-NFR-03"]
+
+  - task_id: "T014"
+    description: "Implementasikan endpoint laporan kepala_lab"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/laporanRoutes.js"
+          changes:
+            - change_type: "modified"
+              description: "Route laporan semester dibatasi kepala_lab."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 84
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "4.1,5.1"
+      requirements: ["REQ-FR-08"]
+
+  - task_id: "T015"
+    description: "Tambahkan tes laporan semester"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/laporan.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Tes periode, validasi, role, stok awal, rincian, dan stok akhir."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 84
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "4.1,6.1"
+      requirements: ["REQ-FR-08", "REQ-NFR-03"]
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
+

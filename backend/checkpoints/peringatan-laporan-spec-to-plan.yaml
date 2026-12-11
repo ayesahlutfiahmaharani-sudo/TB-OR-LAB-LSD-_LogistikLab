@@ -1,0 +1,32 @@
+metadata:
+  generated: "2026-12-11"
+  source_spec: "backend/README.md"
+  target_plan: "backend/implementation-plan-peringatan-laporan.md"
+
+summary:
+  total_requirements: 5
+  covered_requirements: 5
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+mapping:
+  - requirement_id: "REQ-FR-06"
+    plan_items: ["1.1", "2.1", "5.1", "6.1"]
+  - requirement_id: "REQ-FR-08"
+    plan_items: ["1.1", "3.1", "4.1", "5.1", "6.1"]
+  - requirement_id: "REQ-BR-09"
+    plan_items: ["1.1", "2.1", "6.1"]
+  - requirement_id: "REQ-NFR-03"
+    plan_items: ["1.1", "2.1", "4.1", "6.1"]
+  - requirement_id: "REQ-NFR-07"
+    plan_items: ["1.1", "3.1", "6.1"]
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "FR-11 PDF/XLSX tidak dicakup karena berada di luar tahap 7 (Could)."
+

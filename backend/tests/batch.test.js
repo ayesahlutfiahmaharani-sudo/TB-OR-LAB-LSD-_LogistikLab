@@ -209,7 +209,7 @@ describe('Batch endpoints', () => {
     expect(connection.commit).toHaveBeenCalledOnce();
     expect(connection.rollback).not.toHaveBeenCalled();
     expect(connection.execute).toHaveBeenCalledTimes(4);
-    expect(connection.execute.mock.calls[2][0]).toContain("'masuk', 'stok_masuk'");
+    expect(connection.execute.mock.calls[2][0]).toContain("'masuk', 'batch_baru'");
     expect(connection.release).toHaveBeenCalledOnce();
   });
 
@@ -246,5 +246,22 @@ describe('Batch endpoints', () => {
     const response = await request(app).get('/api/v1/batch');
 
     expect(response.status).toBe(401);
+  });
+
+  it('returns the documented validation error for invalid list filters', async () => {
+    const queryHandler = vi.fn();
+    mockUser('laboran', queryHandler);
+
+    const response = await request(app)
+      .get('/api/v1/batch?status_kedaluwarsa=expired')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({
+      status: 'error',
+      message: 'Validasi gagal',
+      errors: [{ field: 'status_kedaluwarsa' }],
+    });
+    expect(queryHandler).not.toHaveBeenCalled();
   });
 });

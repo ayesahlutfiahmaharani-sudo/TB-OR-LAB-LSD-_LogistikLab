@@ -1,0 +1,95 @@
+metadata:
+  generated: "2026-12-11"
+  source_plan: "backend/implementation-plan-should-could.md"
+  target_tasks: "backend/implementation-plan-should-could.md"
+
+summary:
+  total_plan_items: 8
+  covered_plan_items: 8
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 32
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Fondasi kontrak dan inventaris gap"
+    items:
+      - item_id: "1.1"
+        tasks: ["T001", "T002", "T003"]
+  - phase_id: "Phase-2"
+    phase_name: "FR-07 Peringatan kedaluwarsa"
+    items:
+      - item_id: "2.1"
+        tasks: ["T004", "T005", "T006"]
+  - phase_id: "Phase-3"
+    phase_name: "FR-12 Pembatalan pengajuan"
+    items:
+      - item_id: "3.1"
+        tasks: ["T007", "T008", "T009"]
+  - phase_id: "Phase-4"
+    phase_name: "FR-13 Penyesuaian stok"
+    items:
+      - item_id: "4.1"
+        tasks: ["T010", "T011", "T012", "T013", "T014", "T015"]
+  - phase_id: "Phase-5"
+    phase_name: "FR-10 Riwayat pengajuan"
+    items:
+      - item_id: "5.1"
+        tasks: ["T016", "T017", "T018"]
+  - phase_id: "Phase-6"
+    phase_name: "FR-11 Ekspor laporan mutasi"
+    items:
+      - item_id: "6.1"
+        tasks: ["T019", "T020", "T021", "T022", "T023", "T024"]
+  - phase_id: "Phase-7"
+    phase_name: "FR-14 Pengembalian bahan"
+    items:
+      - item_id: "7.1"
+        tasks: ["T025", "T026", "T027", "T028", "T029"]
+  - phase_id: "Phase-8"
+    phase_name: "Pengujian dan validasi akhir"
+    items:
+      - item_id: "8.1"
+        tasks: ["T030", "T031", "T032"]
+      - item_id: "1.1"
+        tasks: ["T032"]
+      - item_id: "4.1"
+        tasks: ["T031"]
+      - item_id: "7.1"
+        tasks: ["T031"]
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-FR-07", "REQ-FR-10", "REQ-FR-11", "REQ-FR-12", "REQ-FR-13", "REQ-FR-14"]
+    tasks: ["T001", "T002", "T003", "T032"]
+  - plan_item: "2.1"
+    source_requirements: ["REQ-FR-07", "REQ-BR-10"]
+    tasks: ["T004", "T005", "T006"]
+  - plan_item: "3.1"
+    source_requirements: ["REQ-FR-12", "REQ-BR-02"]
+    tasks: ["T007", "T008", "T009"]
+  - plan_item: "4.1"
+    source_requirements: ["REQ-FR-13", "REQ-BR-11", "REQ-NFR-03"]
+    tasks: ["T010", "T011", "T012", "T013", "T014", "T015", "T031"]
+  - plan_item: "5.1"
+    source_requirements: ["REQ-FR-10", "REQ-FR-09"]
+    tasks: ["T016", "T017", "T018"]
+  - plan_item: "6.1"
+    source_requirements: ["REQ-FR-11", "REQ-FR-08"]
+    tasks: ["T019", "T020", "T021", "T022", "T023", "T024"]
+  - plan_item: "7.1"
+    source_requirements: ["REQ-FR-14", "REQ-BR-12", "REQ-NFR-03"]
+    tasks: ["T025", "T026", "T027", "T028", "T029", "T031"]
+  - plan_item: "8.1"
+    source_requirements: ["REQ-FR-07", "REQ-FR-10", "REQ-FR-11", "REQ-FR-12", "REQ-FR-13", "REQ-FR-14", "REQ-BR-02", "REQ-BR-10", "REQ-BR-11", "REQ-BR-12", "REQ-NFR-03"]
+    tasks: ["T006", "T009", "T015", "T018", "T024", "T029", "T030", "T031", "T032"]
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Dependency PDF/XLSX belum ditentukan secara final; plan hanya menetapkan kebutuhan manifest dan memilih implementasi setelah baseline test stabil."

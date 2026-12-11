@@ -258,10 +258,13 @@ export async function cancelPengajuan(idPengajuan, user) {
       throw httpError(409, 'Pengajuan tidak dapat dibatalkan');
     }
 
-    await connection.execute(
-      "UPDATE pengajuan SET status = 'dibatalkan' WHERE id_pengajuan = ?",
+    const [updateResult] = await connection.execute(
+      "UPDATE pengajuan SET status = 'dibatalkan' WHERE id_pengajuan = ? AND status = 'diajukan'",
       [idPengajuan],
     );
+    if (Number(updateResult.affectedRows || 0) !== 1) {
+      throw httpError(409, 'Pengajuan tidak dapat dibatalkan');
+    }
     const data = await getPengajuanWithExecutor(idPengajuan, connection);
     await connection.commit();
     transactionStarted = false;

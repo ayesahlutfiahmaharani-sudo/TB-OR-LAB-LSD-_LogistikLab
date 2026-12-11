@@ -1,0 +1,82 @@
+batch_id: "B06"
+completed_tasks: ["T021", "T022", "T023", "T024", "T025", "T026", "T027", "T028", "T029"]
+blocked_tasks: []
+files_changed:
+  T021:
+    - file: "backend/tests/penyerahanService.test.js"
+      change_type: "modified"
+      description: "Validated FEFO preview and no-write behavior"
+  T022:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Validated confirmation contract and status conflicts"
+  T023:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Validated synthetic rollback scenarios"
+  T024:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Validated detail role and ownership access"
+  T025:
+    - file: "backend/tests/penyerahan.integration.test.js"
+      change_type: "created"
+      description: "Created isolated real-MySQL fixture factory"
+  T026:
+    - file: "backend/tests/penyerahan.integration.test.js"
+      change_type: "modified"
+      description: "Validated concurrent MySQL confirmations"
+  T027:
+    - file: "backend/tests/penyerahan.integration.test.js"
+      change_type: "modified"
+      description: "Validated multi-batch FEFO and mutation totals"
+  T028:
+    - file: "backend/tests/penyerahan.integration.test.js"
+      change_type: "modified"
+      description: "Validated database rollback through an insert trigger"
+  T029:
+    - file: "backend/package.json"
+      change_type: "modified"
+      description: "Added test:integration script"
+traceability:
+  - requirement: "REQ-FR-05"
+    plan_item: "6.1"
+    task: "T021"
+    files: ["backend/tests/penyerahanService.test.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-03"
+    plan_item: "6.1"
+    task: "T023"
+    files: ["backend/tests/pengajuan.test.js", "backend/tests/penyerahan.integration.test.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-03"
+    plan_item: "6.1"
+    task: "T026"
+    files: ["backend/tests/penyerahan.integration.test.js"]
+    status: "completed"
+  - requirement: "REQ-BR-05"
+    plan_item: "6.1"
+    task: "T027"
+    files: ["backend/tests/penyerahan.integration.test.js"]
+    status: "completed"
+  - requirement: "REQ-BR-06"
+    plan_item: "6.1"
+    task: "T028"
+    files: ["backend/tests/penyerahan.integration.test.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  unit_contract:
+    command: "npm test"
+    passed: 62
+    failed: 0
+    skipped: 0
+    failures: []
+  mysql_integration:
+    command: "npm run test:integration"
+    passed: 3
+    failed: 0
+    skipped: 0
+    failures: []

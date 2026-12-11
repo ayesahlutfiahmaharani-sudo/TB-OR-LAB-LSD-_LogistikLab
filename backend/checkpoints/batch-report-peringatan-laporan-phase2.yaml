@@ -1,0 +1,82 @@
+batch_id: "B07-P2"
+completed_tasks: ["T004", "T005", "T006"]
+blocked_tasks: []
+files_changed:
+  T004:
+    - file: "backend/src/services/peringatanService.js"
+      change_type: "modified"
+      description: "Added active-material stock aggregation that excludes expired batches"
+  T005:
+    - file: "backend/src/controllers/peringatanController.js"
+      change_type: "modified"
+      description: "Removed placeholder behavior and returned the service result"
+    - file: "backend/src/routes/peringatanRoutes.js"
+      change_type: "modified"
+      description: "Protected low-stock endpoint for kepala_lab and laboran"
+  T006:
+    - file: "backend/tests/peringatan.test.js"
+      change_type: "created"
+      description: "Added low-stock contract and role tests"
+upstream_artifacts_consumed:
+  T004:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Phase 2 aggregation scope"
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "Low-stock response shape and active-stock rule"
+  T005:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Phase 2 endpoint and role scope"
+    - artifact: "backend/src/middleware/authorizeRoles.js"
+      used_for: "Existing role authorization pattern"
+  T006:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Phase 2 acceptance coverage"
+evidence_mapping:
+  T004:
+    - upstream: "docs/api/openapi.yaml#GET /peringatan/stok-menipis"
+      output: "backend/src/services/peringatanService.js#getLowStockWarnings"
+      evidence: "backend/tests/peringatan.test.js"
+  T005:
+    - upstream: "docs/api/openapi.yaml#x-peran kepala_lab, laboran"
+      output: "backend/src/routes/peringatanRoutes.js"
+      evidence: "backend/tests/peringatan.test.js"
+  T006:
+    - upstream: "BR-09 stok <= batas minimum"
+      output: "backend/tests/peringatan.test.js"
+      evidence: "73 backend tests pass"
+traceability:
+  - requirement: "REQ-FR-06"
+    plan_item: "2.1"
+    task: "T004"
+    files: ["backend/src/services/peringatanService.js"]
+    status: "completed"
+  - requirement: "REQ-BR-09"
+    plan_item: "2.1"
+    task: "T004"
+    files: ["backend/src/services/peringatanService.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-03"
+    plan_item: "2.1"
+    task: "T004"
+    files: ["backend/src/services/peringatanService.js"]
+    status: "completed"
+  - requirement: "REQ-FR-06"
+    plan_item: "5.1"
+    task: "T005"
+    files: ["backend/src/routes/peringatanRoutes.js", "backend/src/controllers/peringatanController.js"]
+    status: "completed"
+  - requirement: "REQ-FR-06"
+    plan_item: "6.1"
+    task: "T006"
+    files: ["backend/tests/peringatan.test.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  npm_test:
+    command: "npm test"
+    passed: 73
+    failed: 0
+    skipped: 0
+    failures: []

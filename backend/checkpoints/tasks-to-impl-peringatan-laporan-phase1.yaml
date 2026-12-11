@@ -1,0 +1,93 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-peringatan-laporan.md"
+  phase: "Phase-1"
+  last_updated: "2026-12-11"
+
+summary:
+  total_tasks: 3
+  completed_tasks: 3
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T001"
+    description: "Tambahkan Zod schema query mutasi dan parameter laporan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/controllers/laporanController.js"
+          changes:
+            - change_type: "created"
+              description: "Schema query mutasi dan parameter laporan semester."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 69
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-FR-06", "REQ-FR-08", "REQ-BR-09", "REQ-NFR-03"]
+
+  - task_id: "T002"
+    description: "Tambahkan helper mapper dan periode"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/laporanService.js"
+          changes:
+            - change_type: "created"
+              description: "Mapper desimal, mutasi, laporan, dan periode semester."
+        - file: "backend/src/services/peringatanService.js"
+          changes:
+            - change_type: "created"
+              description: "Mapper bentuk StokMenipis."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 69
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "1.1"
+      requirements: ["REQ-FR-06", "REQ-FR-08", "REQ-BR-09", "REQ-NFR-03", "REQ-NFR-07"]
+
+  - task_id: "T003"
+    description: "Tambahkan route peringatan dan laporan"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/peringatanRoutes.js"
+          changes:
+            - change_type: "created"
+              description: "Route peringatan stok menipis dengan autentikasi dan role."
+        - file: "backend/src/routes/laporanRoutes.js"
+          changes:
+            - change_type: "created"
+              description: "Route laporan mutasi semester dengan autentikasi dan role."
+        - file: "backend/src/routes/mutasiRoutes.js"
+          changes:
+            - change_type: "created"
+              description: "Route log mutasi dengan autentikasi dan role."
+        - file: "backend/src/app.js"
+          changes:
+            - change_type: "modified"
+              description: "Mount route peringatan, laporan, dan mutasi."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 69
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "5.1"
+      requirements: ["REQ-FR-06", "REQ-FR-08"]
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Endpoint peringatan dan laporan baru masih placeholder 501 sampai fase 2-4 diimplementasikan."
+

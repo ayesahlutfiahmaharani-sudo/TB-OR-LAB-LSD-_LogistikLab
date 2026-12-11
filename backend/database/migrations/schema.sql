@@ -129,6 +129,7 @@ CREATE TABLE penyerahan (
   waktu_penyerahan DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id_penyerahan),
   KEY idx_penyerahan_pengajuan (id_pengajuan),
+  UNIQUE KEY uq_penyerahan_pengajuan (id_pengajuan),
   KEY idx_penyerahan_pengguna (id_pengguna),
   CONSTRAINT fk_penyerahan_pengajuan
     FOREIGN KEY (id_pengajuan) REFERENCES pengajuan (id_pengajuan)
@@ -217,7 +218,7 @@ CREATE TABLE mutasi_stok (
   id_pengembalian      INT           NULL,
   id_kelola            INT           NULL,
   jenis_mutasi         ENUM('masuk', 'keluar') NOT NULL,
-  sumber               ENUM('stok_masuk', 'penyerahan', 'pengembalian', 'kelola_stok')
+  sumber               ENUM('batch_baru', 'penyerahan', 'pengembalian', 'penyesuaian')
                        NOT NULL,
   jumlah               DECIMAL(10,2) NOT NULL,
   waktu_mutasi         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,

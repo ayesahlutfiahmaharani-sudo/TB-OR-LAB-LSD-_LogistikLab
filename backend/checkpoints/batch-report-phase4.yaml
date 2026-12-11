@@ -1,0 +1,98 @@
+batch_id: "B04"
+completed_tasks: ["T017", "T018", "T019", "T020"]
+blocked_tasks: []
+files_changed:
+  T017:
+    - file: "backend/src/routes/penyerahanRoutes.js"
+      change_type: "created"
+      description: "Added detail route with authentication and role middleware"
+    - file: "backend/src/controllers/penyerahanController.js"
+      change_type: "created"
+      description: "Added positive-ID detail controller"
+  T018:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Added header/detail query and Penyerahan response mapper"
+  T019:
+    - file: "backend/src/services/penyerahanService.js"
+      change_type: "modified"
+      description: "Enforced laboran global access and dosen-asisten owner access"
+  T020:
+    - file: "backend/src/app.js"
+      change_type: "modified"
+      description: "Mounted /api/v1/penyerahan routes"
+  T024:
+    - file: "backend/tests/pengajuan.test.js"
+      change_type: "modified"
+      description: "Added authentication, laboran, owner, forbidden, 404, and invalid-ID tests"
+upstream_artifacts_consumed:
+  T017:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "GET /penyerahan/{id_penyerahan} route contract"
+  T018:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "Penyerahan schema, petugas, and detail fields"
+  T019:
+    - artifact: "backend/implementation-plan-penyerahan-fefo.md"
+      used_for: "Laboran and pengajuan-owner access rules"
+  T020:
+    - artifact: "backend/src/app.js"
+      used_for: "Existing API router mounting pattern"
+evidence_mapping:
+  T017:
+    - upstream: "docs/api/openapi.yaml#/penyerahan/{id_penyerahan}"
+      output: "backend/src/routes/penyerahanRoutes.js"
+      evidence: "pengajuan.test.js#Detail penyerahan"
+  T019:
+    - upstream: "implementation-plan-penyerahan-fefo.md#T019"
+      output: "backend/src/services/penyerahanService.js"
+      evidence: "pengajuan.test.js#allows the owner and rejects another dosen/asisten"
+traceability:
+  - requirement: "REQ-FR-05"
+    plan_item: "4.1"
+    task: "T017"
+    files: ["backend/src/routes/penyerahanRoutes.js", "backend/src/controllers/penyerahanController.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-07"
+    plan_item: "4.1"
+    task: "T018"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-FR-05"
+    plan_item: "4.1"
+    task: "T019"
+    files: ["backend/src/services/penyerahanService.js"]
+    status: "completed"
+  - requirement: "REQ-FR-05"
+    plan_item: "4.1"
+    task: "T020"
+    files: ["backend/src/app.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  T017:
+    command: "npm test"
+    passed: 60
+    failed: 0
+    skipped: 0
+    failures: []
+  T018:
+    command: "npm test"
+    passed: 60
+    failed: 0
+    skipped: 0
+    failures: []
+  T019:
+    command: "npm test"
+    passed: 60
+    failed: 0
+    skipped: 0
+    failures: []
+  T020:
+    command: "npm test"
+    passed: 60
+    failed: 0
+    skipped: 0
+    failures: []

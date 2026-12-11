@@ -1,0 +1,204 @@
+metadata:
+  generated: "2026-12-11"
+  source_spec: "backend/README.md; docs/api/openapi.yaml; docs/perencanaan/PRD_LogistikLab.md"
+  target_plan: "backend/implementation-plan-api-openapi-integration.md"
+
+summary:
+  total_requirements: 15
+  covered_requirements: 15
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+requirements:
+  - req_id: "REQ-FR-01"
+    req_description: "Login/logout dan hak akses role"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: ""
+  - req_id: "REQ-FR-02"
+    req_description: "Bahan dan penambahan stok batch"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: ""
+  - req_id: "REQ-FR-03"
+    req_description: "Pengajuan permintaan multi-item"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: ""
+  - req_id: "REQ-FR-04"
+    req_description: "Lihat ketersediaan stok"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: ""
+  - req_id: "REQ-FR-05"
+    req_description: "Penyerahan FEFO dan pemotongan stok"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: ""
+  - req_id: "REQ-FR-06"
+    req_description: "Peringatan stok menipis"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: ""
+  - req_id: "REQ-FR-08"
+    req_description: "Laporan mutasi per semester"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+        - item_id: "3.1"
+          description: "Tambahkan contract tests Must."
+    notes: ""
+  - req_id: "REQ-FR-09"
+    req_description: "Status permintaan"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: "Fitur Could FR-10 tidak termasuk cakupan."
+  - req_id: "REQ-FR-15"
+    req_description: "Verifikasi permintaan"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan kontrak Must."
+    notes: ""
+  - req_id: "REQ-NFR-02"
+    req_description: "Keamanan password dan role"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-1"
+      phase_name: "Inventaris dan audit kontrak"
+      items:
+        - item_id: "1.1"
+          description: "Audit route, role, request/response, dan test."
+        - item_id: "3.1"
+          description: "Tes role dan respons error."
+    notes: ""
+  - req_id: "REQ-NFR-03"
+    req_description: "Integritas stok dan pencatatan mutasi"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Menutup gap kontrak Must"
+      items:
+        - item_id: "2.1"
+          description: "Perbaiki transaksi dan aturan stok Must."
+        - item_id: "3.1"
+          description: "Uji regresi integritas stok."
+    notes: ""
+  - req_id: "REQ-NFR-07"
+    req_description: "Keterlacakan pengguna, waktu, dan jumlah"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Menutup gap kontrak Must"
+      items:
+        - item_id: "2.1"
+          description: "Perbaiki response dan pencatatan mutasi Must."
+        - item_id: "3.1"
+          description: "Uji response dan regresi mutasi."
+    notes: ""
+  - req_id: "REQ-BR-05"
+    req_description: "Penyerahan FEFO tanpa batch kedaluwarsa"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Menutup gap kontrak Must"
+      items:
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan FEFO bila ditemukan."
+        - item_id: "3.1"
+          description: "Uji regresi FEFO."
+    notes: ""
+  - req_id: "REQ-BR-06"
+    req_description: "Stok tidak boleh negatif"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Menutup gap kontrak Must"
+      items:
+        - item_id: "2.1"
+          description: "Perbaiki penyimpangan integritas stok Must."
+        - item_id: "3.1"
+          description: "Uji regresi stok non-negatif."
+    notes: ""
+  - req_id: "REQ-BR-09"
+    req_description: "Peringatan saat stok <= batas minimum"
+    priority: "Must"
+    plan_mapping:
+      phase: "Phase-2"
+      phase_name: "Menutup gap kontrak Must"
+      items:
+        - item_id: "2.1"
+          description: "Perbaiki low-stock endpoint bila menyimpang."
+        - item_id: "3.1"
+          description: "Uji batas peringatan stok minimum."
+    notes: ""
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Tujuh operasi Should/Could berada di luar cakupan tahap ini."
+    - "Pengujian UI menunggu source frontend."

@@ -152,7 +152,7 @@ export async function createBatch(input, idPengguna) {
     await connection.execute(
       `INSERT INTO mutasi_stok
          (id_batch, id_pengguna, jenis_mutasi, sumber, jumlah)
-       VALUES (?, ?, 'masuk', 'stok_masuk', ?)`,
+       VALUES (?, ?, 'masuk', 'batch_baru', ?)`,
       [batchResult.insertId, idPengguna, input.jumlah_awal],
     );
     const batch = await getBatchWithExecutor(batchResult.insertId, connection);

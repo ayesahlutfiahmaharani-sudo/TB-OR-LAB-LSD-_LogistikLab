@@ -1,0 +1,69 @@
+batch_id: "should-could-step8"
+plan_item: "8.1"
+tasks:
+  - id: "T030"
+    status: "implemented"
+  - id: "T031"
+    status: "blocked"
+  - id: "T032"
+    status: "implemented"
+
+required_endpoints:
+  - method: GET
+    path: /api/v1/peringatan/kedaluwarsa
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: GET
+    path: /api/v1/pengajuan
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: POST
+    path: /api/v1/pengajuan/{id_pengajuan}/batal
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: GET
+    path: /api/v1/penyesuaian-stok
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: POST
+    path: /api/v1/penyesuaian-stok
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: GET
+    path: /api/v1/pengembalian
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: POST
+    path: /api/v1/pengembalian
+    source: docs/api/openapi.yaml
+    status: implemented
+  - method: GET
+    path: /api/v1/laporan/mutasi/export
+    source: docs/api/openapi.yaml
+    status: implemented
+
+modified_files:
+  - "backend/implementation-plan-should-could.md"
+  - "backend/should-could-stage8-validation.md"
+
+test_result:
+  status: "passed_with_environment_gap"
+  build_passed: true
+  test_files_passed: 11
+  tests_passed: 120
+  tests_failed: 0
+  skipped: 0
+  commands:
+    - "npm run build"
+    - "npm test -- --maxWorkers=1"
+
+endpoint_probes:
+  - method: GET
+    path: /health
+    status: unavailable
+    result: BLOCKED
+    note: "Server tidak membuka port karena authentication caching_sha2_password MySQL."
+
+warnings:
+  - severity: HIGH
+    message: "T031 belum dapat diselesaikan: uji integrasi MySQL aktual gagal sebelum server dibuka karena konfigurasi koneksi caching_sha2_password."

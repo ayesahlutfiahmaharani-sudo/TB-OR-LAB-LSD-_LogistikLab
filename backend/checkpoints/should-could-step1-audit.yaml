@@ -1,0 +1,32 @@
+metadata:
+  generated: "2026-12-11"
+  plan_item: "1.1"
+  tasks: ["T001", "T002", "T003"]
+  target_plan: "backend/implementation-plan-should-could.md"
+
+summary:
+  audit_status: completed
+  missing_routes:
+    - "GET /api/v1/penyesuaian-stok"
+    - "POST /api/v1/penyesuaian-stok"
+    - "GET /api/v1/pengembalian"
+    - "POST /api/v1/pengembalian"
+    - "GET /api/v1/laporan/mutasi/export"
+
+schema_status:
+  implemented:
+    - "penyesuaianInputSchema"
+    - "penyesuaianListQuerySchema"
+    - "pengembalianInputSchema"
+    - "pengembalianListQuerySchema"
+    - "laporanExportQuerySchema"
+  existing:
+    - "pengajuanListQuerySchema"
+    - "mutationQuerySchema"
+    - "semesterReportQuerySchema"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Endpoint Should/Could yang belum ada route tetap berada pada tugas fase berikutnya."

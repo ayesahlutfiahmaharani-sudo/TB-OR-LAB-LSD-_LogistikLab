@@ -1,0 +1,51 @@
+batch_id: "should-could-step2"
+plan_item: "2.1"
+tasks:
+  - id: "T004"
+    status: "implemented"
+  - id: "T005"
+    status: "implemented"
+  - id: "T006"
+    status: "implemented"
+
+required_endpoints:
+  - method: GET
+    path: /api/v1/peringatan/kedaluwarsa
+    source: docs/api/openapi.yaml
+    status: implemented
+
+modified_files:
+  - "backend/src/services/peringatanService.js"
+  - "backend/src/controllers/peringatanController.js"
+  - "backend/src/routes/peringatanRoutes.js"
+  - "backend/tests/peringatan.test.js"
+  - "backend/implementation-plan-should-could.md"
+
+test_result:
+  status: "passed"
+  targeted_passed: 7
+  full_suite_passed: 94
+  failed: 0
+  skipped: 0
+  command: "npm test -- --maxWorkers=1"
+
+endpoint_probes:
+  - method: GET
+    path: /api/v1/peringatan/kedaluwarsa
+    status: 401
+    result: PASS
+    note: "Tanpa token diuji melalui Supertest dan sesuai kontrak autentikasi."
+  - method: GET
+    path: /api/v1/peringatan/kedaluwarsa
+    status: 403
+    result: PASS
+    note: "Role kepala_lab dan dosen_asisten diuji melalui Supertest."
+  - method: GET
+    path: /api/v1/peringatan/kedaluwarsa
+    status: 200
+    result: PASS
+    note: "Role laboran dan pengelompokan respons diuji melalui Supertest."
+
+warnings:
+  - severity: LOW
+    message: "Batch tanpa tanggal kedaluwarsa diklasifikasikan ke kelompok aman sesuai perilaku kontrak."

@@ -1,0 +1,34 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-should-could.md"
+  target_batch: "should-could-step5"
+
+summary:
+  total_tasks: 3
+  implemented_tasks: 3
+  missing_tasks: 0
+  coverage_percentage: 100.0
+
+mapping:
+  - task_id: "T016"
+    status: "implemented"
+    evidence:
+      - "backend/src/controllers/pengajuanController.js"
+      - "backend/src/services/pengajuanService.js"
+  - task_id: "T017"
+    status: "implemented"
+    evidence:
+      - "backend/src/services/pengajuanService.js"
+      - "backend/tests/pengajuan.test.js"
+  - task_id: "T018"
+    status: "implemented"
+    evidence:
+      - "backend/tests/pengajuan.test.js"
+
+missing_tasks: []
+orphan_tasks: []
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
