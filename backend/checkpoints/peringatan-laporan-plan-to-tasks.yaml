@@ -1,0 +1,90 @@
+metadata:
+  generated: "2026-12-11"
+  source_plan: "backend/implementation-plan-peringatan-laporan.md"
+  target_tasks: "backend/implementation-plan-peringatan-laporan.md"
+
+summary:
+  total_plan_items: 6
+  covered_plan_items: 6
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 20
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Fondasi kontrak"
+    items:
+      - item_id: "1.1"
+        tasks: ["T001", "T002"]
+      - item_id: "5.1"
+        tasks: ["T003"]
+  - phase_id: "Phase-2"
+    phase_name: "Peringatan stok minimum"
+    items:
+      - item_id: "2.1"
+        tasks: ["T004", "T005", "T006"]
+      - item_id: "6.1"
+        tasks: ["T006"]
+  - phase_id: "Phase-3"
+    phase_name: "Log mutasi"
+    items:
+      - item_id: "3.1"
+        tasks: ["T007", "T008", "T009"]
+      - item_id: "5.1"
+        tasks: ["T008"]
+      - item_id: "6.1"
+        tasks: ["T009"]
+  - phase_id: "Phase-4"
+    phase_name: "Laporan semester"
+    items:
+      - item_id: "4.1"
+        tasks: ["T010", "T011", "T012", "T013", "T014", "T015"]
+      - item_id: "5.1"
+        tasks: ["T014"]
+      - item_id: "6.1"
+        tasks: ["T015"]
+  - phase_id: "Phase-5"
+    phase_name: "Pengujian dan validasi akhir"
+    items:
+      - item_id: "6.1"
+        tasks: ["T016", "T017", "T018", "T019"]
+      - item_id: "1.1"
+        tasks: ["T020"]
+      - item_id: "2.1"
+        tasks: ["T017", "T020"]
+      - item_id: "3.1"
+        tasks: ["T017", "T020"]
+      - item_id: "4.1"
+        tasks: ["T017", "T020"]
+      - item_id: "5.1"
+        tasks: ["T020"]
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-FR-06", "REQ-FR-08", "REQ-BR-09", "REQ-NFR-03"]
+    tasks: ["T001", "T002", "T020"]
+  - plan_item: "2.1"
+    source_requirements: ["REQ-FR-06", "REQ-BR-09", "REQ-NFR-03"]
+    tasks: ["T004", "T005", "T006", "T017"]
+  - plan_item: "3.1"
+    source_requirements: ["REQ-FR-08", "REQ-NFR-07"]
+    tasks: ["T007", "T008", "T009", "T017"]
+  - plan_item: "4.1"
+    source_requirements: ["REQ-FR-08", "REQ-NFR-03"]
+    tasks: ["T010", "T011", "T012", "T013", "T014", "T015", "T017"]
+  - plan_item: "5.1"
+    source_requirements: ["REQ-FR-06", "REQ-FR-08"]
+    tasks: ["T003", "T005", "T008", "T014", "T020"]
+  - plan_item: "6.1"
+    source_requirements: ["REQ-FR-06", "REQ-FR-08", "REQ-BR-09", "REQ-NFR-03", "REQ-NFR-07"]
+    tasks: ["T006", "T009", "T015", "T016", "T017", "T018", "T019"]
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Uji SQL nyata terhadap MySQL bersifat kondisional bila lingkungan MySQL test tersedia."

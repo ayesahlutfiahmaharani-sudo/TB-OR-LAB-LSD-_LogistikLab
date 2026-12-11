@@ -1,0 +1,113 @@
+batch_id: "B07-P4"
+completed_tasks: ["T010", "T011", "T012", "T013", "T014", "T015"]
+blocked_tasks: []
+files_changed:
+  T010:
+    - file: "backend/src/services/laporanService.js"
+      change_type: "modified"
+      description: "Added ganjil/genap semester period validation"
+  T011:
+    - file: "backend/src/services/laporanService.js"
+      change_type: "modified"
+      description: "Added opening balance from mutations before semester start"
+  T012:
+    - file: "backend/src/services/laporanService.js"
+      change_type: "modified"
+      description: "Added period totals and source breakdown"
+  T013:
+    - file: "backend/src/services/laporanService.js"
+      change_type: "modified"
+      description: "Added closing stock formula and report mapping"
+  T014:
+    - file: "backend/src/routes/laporanRoutes.js"
+      change_type: "modified"
+      description: "Limited semester report route to kepala_lab"
+  T015:
+    - file: "backend/tests/laporan.test.js"
+      change_type: "modified"
+      description: "Added semester report contract and role tests"
+upstream_artifacts_consumed:
+  T010:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Semester period boundaries"
+  T011:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "Opening balance contract"
+  T012:
+    - artifact: "docs/perencanaan/KONTEKS-PROJECT.md"
+      used_for: "Mutation source breakdown"
+  T013:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "LaporanMutasi response schema"
+  T014:
+    - artifact: "backend/src/middleware/authorizeRoles.js"
+      used_for: "Role authorization pattern"
+  T015:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Phase 4 acceptance coverage"
+evidence_mapping:
+  T010:
+    - upstream: "Konteks Project#semester ganjil/genap"
+      output: "backend/src/services/laporanService.js#buildSemesterPeriod"
+      evidence: "backend/tests/laporan.test.js"
+  T011:
+    - upstream: "docs/api/openapi.yaml#stok_awal"
+      output: "backend/src/services/laporanService.js#getSemesterReport"
+      evidence: "backend/tests/laporan.test.js"
+  T012:
+    - upstream: "docs/api/openapi.yaml#rincian_masuk/rincian_keluar"
+      output: "backend/src/services/laporanService.js#getSemesterReport"
+      evidence: "backend/tests/laporan.test.js"
+  T013:
+    - upstream: "docs/api/openapi.yaml#stok_akhir"
+      output: "backend/src/services/laporanService.js#toApiReportItem"
+      evidence: "backend/tests/laporan.test.js"
+  T014:
+    - upstream: "docs/api/openapi.yaml#kepala_lab"
+      output: "backend/src/routes/laporanRoutes.js"
+      evidence: "backend/tests/laporan.test.js"
+  T015:
+    - upstream: "FR-08"
+      output: "backend/tests/laporan.test.js"
+      evidence: "84 backend tests pass"
+traceability:
+  - requirement: "REQ-FR-08"
+    plan_item: "4.1"
+    task: "T010"
+    files: ["backend/src/services/laporanService.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "4.1"
+    task: "T011"
+    files: ["backend/src/services/laporanService.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "4.1"
+    task: "T012"
+    files: ["backend/src/services/laporanService.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-03"
+    plan_item: "4.1"
+    task: "T013"
+    files: ["backend/src/services/laporanService.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "5.1"
+    task: "T014"
+    files: ["backend/src/routes/laporanRoutes.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "6.1"
+    task: "T015"
+    files: ["backend/tests/laporan.test.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  npm_test:
+    command: "npm test"
+    passed: 84
+    failed: 0
+    skipped: 0
+    failures: []

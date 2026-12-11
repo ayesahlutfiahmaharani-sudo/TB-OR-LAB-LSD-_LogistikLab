@@ -1,0 +1,99 @@
+batch_id: "B07-P1"
+completed_tasks: ["T001", "T002", "T003"]
+blocked_tasks: []
+files_changed:
+  T001:
+    - file: "backend/src/controllers/laporanController.js"
+      change_type: "created"
+      description: "Added Zod schemas and controller handlers for mutation and semester report queries"
+  T002:
+    - file: "backend/src/services/laporanService.js"
+      change_type: "created"
+      description: "Added numeric, mutation, report, and semester-period mapping helpers"
+    - file: "backend/src/services/peringatanService.js"
+      change_type: "created"
+      description: "Added low-stock response mapper"
+  T003:
+    - file: "backend/src/routes/peringatanRoutes.js"
+      change_type: "created"
+      description: "Added protected low-stock route"
+    - file: "backend/src/routes/laporanRoutes.js"
+      change_type: "created"
+      description: "Added protected semester report route"
+    - file: "backend/src/routes/mutasiRoutes.js"
+      change_type: "created"
+      description: "Added protected mutation log route"
+    - file: "backend/src/app.js"
+      change_type: "modified"
+      description: "Mounted phase 7 route groups"
+upstream_artifacts_consumed:
+  T001:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Phase 1 task scope and Plan 1.1 contract"
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "Query names, enums, pagination, and response contracts"
+  T002:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Phase 1 helper and mapper scope"
+    - artifact: "docs/perencanaan/KONTEKS-PROJECT.md"
+      used_for: "Ganjil and genap semester period boundaries"
+  T003:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Phase 1 route and role wiring scope"
+    - file: "backend/src/middleware/authenticate.js"
+      used_for: "JWT authentication middleware pattern"
+    - file: "backend/src/middleware/authorizeRoles.js"
+      used_for: "Role authorization middleware pattern"
+evidence_mapping:
+  T001:
+    - upstream: "docs/api/openapi.yaml#GET /mutasi"
+      output: "backend/src/controllers/laporanController.js#mutationQuerySchema"
+      evidence: "backend/tests/laporanFoundation.test.js"
+    - upstream: "docs/api/openapi.yaml#GET /laporan/mutasi"
+      output: "backend/src/controllers/laporanController.js#semesterReportQuerySchema"
+      evidence: "backend/tests/laporanFoundation.test.js"
+  T002:
+    - upstream: "docs/api/openapi.yaml#StokMenipis, Mutasi, LaporanMutasi"
+      output: "backend/src/services/laporanService.js"
+      evidence: "backend/tests/laporanFoundation.test.js"
+  T003:
+    - upstream: "docs/api/openapi.yaml#role and paths"
+      output: "backend/src/routes/peringatanRoutes.js, backend/src/routes/laporanRoutes.js, backend/src/routes/mutasiRoutes.js"
+      evidence: "backend/tests/app.test.js"
+traceability:
+  - requirement: "REQ-FR-06"
+    plan_item: "1.1"
+    task: "T001"
+    files: ["backend/src/controllers/laporanController.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "1.1"
+    task: "T001"
+    files: ["backend/src/controllers/laporanController.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-07"
+    plan_item: "1.1"
+    task: "T002"
+    files: ["backend/src/services/laporanService.js"]
+    status: "completed"
+  - requirement: "REQ-FR-06"
+    plan_item: "5.1"
+    task: "T003"
+    files: ["backend/src/routes/peringatanRoutes.js", "backend/src/app.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "5.1"
+    task: "T003"
+    files: ["backend/src/routes/laporanRoutes.js", "backend/src/routes/mutasiRoutes.js", "backend/src/app.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings:
+  - "Endpoint peringatan dan laporan belum mengembalikan 2xx tanpa autentikasi; auth yang benar masih menuju placeholder 501 hingga fase lanjutan."
+test_results:
+  npm_test:
+    command: "npm test"
+    passed: 69
+    failed: 0
+    skipped: 0
+    failures: []

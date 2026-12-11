@@ -1,0 +1,80 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-peringatan-laporan.md"
+  phase: "Phase-2"
+  last_updated: "2026-12-11"
+
+summary:
+  total_tasks: 3
+  completed_tasks: 3
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T004"
+    description: "Implementasikan agregasi stok tersedia per bahan aktif"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/peringatanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Menjumlahkan batch aktif dan mengeluarkan batch kedaluwarsa."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 73
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "2.1"
+      requirements: ["REQ-FR-06", "REQ-BR-09", "REQ-NFR-03"]
+
+  - task_id: "T005"
+    description: "Implementasikan endpoint peringatan stok menipis"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/controllers/peringatanController.js"
+          changes:
+            - change_type: "modified"
+              description: "Memanggil service dan mengembalikan bentuk sukses OpenAPI."
+        - file: "backend/src/routes/peringatanRoutes.js"
+          changes:
+            - change_type: "modified"
+              description: "Membatasi route untuk kepala_lab dan laboran."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 73
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "2.1,5.1"
+      requirements: ["REQ-FR-06", "REQ-BR-09"]
+
+  - task_id: "T006"
+    description: "Tambahkan tes peringatan stok menipis"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/peringatan.test.js"
+          changes:
+            - change_type: "created"
+              description: "Tes batas stok, batch kedaluwarsa, role, dan autentikasi."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 73
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "2.1,6.1"
+      requirements: ["REQ-FR-06", "REQ-BR-09", "REQ-NFR-03"]
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
+

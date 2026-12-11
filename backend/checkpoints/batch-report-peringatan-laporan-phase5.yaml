@@ -1,0 +1,128 @@
+batch_id: "B07-P5"
+completed_tasks: ["T016", "T017", "T018", "T019", "T020"]
+blocked_tasks: []
+files_changed:
+  T016:
+    - file: "backend/tests/peringatan.test.js"
+      change_type: "modified"
+      description: "Finalized 401/403/success contract coverage"
+    - file: "backend/tests/laporan.test.js"
+      change_type: "modified"
+      description: "Finalized 400/401/403/422/success contract coverage"
+  T017:
+    - file: "backend/tests/laporan.test.js"
+      change_type: "modified"
+      description: "Added explicit SELECT-only report behavior test"
+  T018:
+    - file: "backend/package.json"
+      change_type: "modified"
+      description: "No manifest change; executed existing npm test script"
+  T019:
+    - file: "backend/tests/penyerahan.integration.test.js"
+      change_type: "existing"
+      description: "Existing MySQL integration suite passed"
+  T020:
+    - file: "backend/src/services/laporanService.js"
+      change_type: "modified"
+      description: "Finalized OpenAPI numeric/date/pagination mapping"
+upstream_artifacts_consumed:
+  T016:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "HTTP status and response shape"
+  T017:
+    - artifact: "backend/implementation-plan-peringatan-laporan.md"
+      used_for: "Read-only report requirement"
+  T018:
+    - artifact: "backend/package.json"
+      used_for: "Existing npm test script"
+  T019:
+    - artifact: "backend/tests/penyerahan.integration.test.js"
+      used_for: "MySQL integration verification"
+  T020:
+    - artifact: "docs/api/openapi.yaml"
+      used_for: "Final contract mapping"
+evidence_mapping:
+  T016:
+    - upstream: "docs/api/openapi.yaml#Peringatan/Laporan"
+      output: "backend/tests/peringatan.test.js, backend/tests/laporan.test.js"
+      evidence: "85 backend tests pass"
+  T017:
+    - upstream: "backend/implementation-plan-peringatan-laporan.md#Fase-5"
+      output: "backend/tests/laporan.test.js#Laporan read-only behavior"
+      evidence: "pool.execute calls contain SELECT only"
+  T018:
+    - upstream: "backend/README.md#npm test"
+      output: "npm test"
+      evidence: "85 passed, 0 failed"
+  T019:
+    - upstream: "backend/database/migrations/schema.sql"
+      output: "MySQL integration suite"
+      evidence: "3 passed, 0 failed"
+  T020:
+    - upstream: "docs/api/openapi.yaml#StokMenipis/Mutasi/LaporanMutasi"
+      output: "backend/src/services/peringatanService.js, backend/src/services/laporanService.js"
+      evidence: "Contract tests pass"
+endpoint_probes:
+  - method: GET
+    path: /health
+    status: 200
+    result: PASS
+  - method: GET
+    path: /api/v1/peringatan/stok-menipis
+    status: 401
+    result: PASS
+  - method: GET
+    path: /api/v1/mutasi
+    status: 401
+    result: PASS
+  - method: GET
+    path: /api/v1/laporan/mutasi?tahun_ajaran=2026/2027&semester=ganjil
+    status: 401
+    result: PASS
+traceability:
+  - requirement: "REQ-FR-06"
+    plan_item: "5.1,6.1"
+    task: "T016"
+    files: ["backend/tests/peringatan.test.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "5.1,6.1"
+    task: "T016"
+    files: ["backend/tests/laporan.test.js"]
+    status: "completed"
+  - requirement: "REQ-NFR-03"
+    plan_item: "2.1,3.1,4.1,6.1"
+    task: "T017"
+    files: ["backend/tests/laporan.test.js"]
+    status: "completed"
+  - requirement: "REQ-FR-08"
+    plan_item: "6.1"
+    task: "T018"
+    files: ["backend/tests/"]
+    status: "completed"
+  - requirement: "REQ-NFR-03"
+    plan_item: "6.1"
+    task: "T019"
+    files: ["backend/tests/penyerahan.integration.test.js"]
+    status: "completed"
+  - requirement: "REQ-FR-06,REQ-FR-08"
+    plan_item: "1.1,2.1,3.1,4.1,5.1"
+    task: "T020"
+    files: ["backend/src/services/peringatanService.js", "backend/src/services/laporanService.js"]
+    status: "completed"
+protocol_violation: false
+errors: []
+warnings: []
+test_results:
+  npm_test:
+    command: "npm test"
+    passed: 85
+    failed: 0
+    skipped: 0
+    failures: []
+  mysql_integration:
+    command: "npm run test:integration"
+    passed: 3
+    failed: 0
+    skipped: 0
+    failures: []

@@ -1,0 +1,95 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-peringatan-laporan.md"
+  phase: "Phase-5"
+  last_updated: "2026-12-11"
+
+summary:
+  total_tasks: 5
+  completed_tasks: 5
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T016"
+    description: "Tambahkan tes status dan respons lintas endpoint"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/peringatan.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Tes 401/403 dan respons sukses peringatan."
+        - file: "backend/tests/laporan.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Tes 400/401/403/422 dan respons laporan."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 85
+        failed: 0
+        skipped: 0
+
+  - task_id: "T017"
+    description: "Verifikasi laporan bersifat read-only"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/laporan.test.js"
+          changes:
+            - change_type: "modified"
+              description: "Tes semua kueri laporan menggunakan SELECT dan tidak menulis data."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 85
+        failed: 0
+        skipped: 0
+
+  - task_id: "T018"
+    description: "Jalankan suite backend"
+    status: "completed"
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 85
+        failed: 0
+        skipped: 0
+
+  - task_id: "T019"
+    description: "Jalankan validasi MySQL yang tersedia"
+    status: "completed"
+    verification:
+      test_results:
+        command: "npm run test:integration"
+        passed: 3
+        failed: 0
+        skipped: 0
+
+  - task_id: "T020"
+    description: "Cocokkan respons OpenAPI"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/laporanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Mapper numeric, date-time, periode, dan pagination konsisten."
+        - file: "backend/src/services/peringatanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Mapper StokMenipis konsisten dengan OpenAPI."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 85
+        failed: 0
+        skipped: 0
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
+

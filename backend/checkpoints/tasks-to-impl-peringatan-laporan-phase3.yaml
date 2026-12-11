@@ -1,0 +1,76 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-peringatan-laporan.md"
+  phase: "Phase-3"
+  last_updated: "2026-12-11"
+
+summary:
+  total_tasks: 3
+  completed_tasks: 3
+  in_progress_tasks: 0
+  pending_tasks: 0
+  completion_percentage: 100.0
+
+tasks:
+  - task_id: "T007"
+    description: "Implementasikan kueri log mutasi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/services/laporanService.js"
+          changes:
+            - change_type: "modified"
+              description: "Join batch/bahan/pengguna, filter, pagination, dan mapper mutasi."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 79
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "3.1"
+      requirements: ["REQ-FR-08", "REQ-NFR-07"]
+
+  - task_id: "T008"
+    description: "Implementasikan endpoint GET /mutasi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/src/routes/mutasiRoutes.js"
+          changes:
+            - change_type: "modified"
+              description: "Route tetap dibatasi laboran dan kepala_lab."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 79
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "3.1,5.1"
+      requirements: ["REQ-FR-08", "REQ-NFR-07"]
+
+  - task_id: "T009"
+    description: "Tambahkan tes log mutasi"
+    status: "completed"
+    implementation:
+      files_changed:
+        - file: "backend/tests/laporan.test.js"
+          changes:
+            - change_type: "created"
+              description: "Tes filter, pagination, response, role, dan rentang tanggal."
+    verification:
+      test_results:
+        command: "npm test"
+        passed: 79
+        failed: 0
+        skipped: 0
+    upstream_trace:
+      plan_item: "3.1,6.1"
+      requirements: ["REQ-FR-08", "REQ-NFR-07"]
+
+validation:
+  passed: true
+  errors: []
+  warnings: []
+

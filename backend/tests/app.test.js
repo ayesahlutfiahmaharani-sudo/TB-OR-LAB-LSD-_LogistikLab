@@ -78,4 +78,24 @@ describe('Express app', () => {
     expect(response.body.status).toBe('error');
     expect(response.body.message).toBeTruthy();
   });
+
+  it('wires the low-stock warning route behind authentication', async () => {
+    const response = await request(app).get('/api/v1/peringatan/stok-menipis');
+
+    expect(response.status).toBe(401);
+  });
+
+  it('wires the mutation log route behind authentication', async () => {
+    const response = await request(app).get('/api/v1/mutasi');
+
+    expect(response.status).toBe(401);
+  });
+
+  it('wires the semester report route behind authentication', async () => {
+    const response = await request(app).get(
+      '/api/v1/laporan/mutasi?tahun_ajaran=2026/2027&semester=ganjil',
+    );
+
+    expect(response.status).toBe(401);
+  });
 });
