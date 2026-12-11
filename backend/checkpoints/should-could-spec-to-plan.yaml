@@ -1,0 +1,44 @@
+metadata:
+  generated: "2026-12-11"
+  source_spec: "backend/README.md, docs/perencanaan/PRD_LogistikLab.md, docs/perencanaan/KONTEKS-PROJECT.md, docs/api/openapi.yaml"
+  target_plan: "backend/implementation-plan-should-could.md"
+
+summary:
+  total_requirements: 11
+  covered_requirements: 11
+  missing_requirements: 0
+  coverage_percentage: 100.0
+
+mapping:
+  - requirement_id: "REQ-FR-07"
+    plan_items: ["1.1", "2.1", "8.1"]
+  - requirement_id: "REQ-FR-12"
+    plan_items: ["1.1", "3.1", "8.1"]
+  - requirement_id: "REQ-FR-13"
+    plan_items: ["1.1", "4.1", "8.1"]
+  - requirement_id: "REQ-FR-10"
+    plan_items: ["1.1", "5.1", "8.1"]
+  - requirement_id: "REQ-FR-11"
+    plan_items: ["1.1", "6.1", "8.1"]
+  - requirement_id: "REQ-FR-14"
+    plan_items: ["1.1", "7.1", "8.1"]
+  - requirement_id: "REQ-BR-02"
+    plan_items: ["3.1", "8.1"]
+  - requirement_id: "REQ-BR-10"
+    plan_items: ["2.1", "8.1"]
+  - requirement_id: "REQ-BR-11"
+    plan_items: ["4.1", "8.1"]
+  - requirement_id: "REQ-BR-12"
+    plan_items: ["7.1", "8.1"]
+  - requirement_id: "REQ-NFR-03"
+    plan_items: ["4.1", "7.1", "8.1"]
+
+missing_requirements: []
+orphan_plan_items: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "FR-12 dan FR-10 sudah memiliki implementasi parsial; task harus memvalidasi kekuatan kontrak dan menutup gap pengujian."
+    - "FR-11 membutuhkan dependency PDF/XLSX yang belum tersedia pada manifest saat ini."

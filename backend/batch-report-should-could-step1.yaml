@@ -1,0 +1,28 @@
+batch_id: "should-could-step1"
+plan_item: "1.1"
+tasks:
+  - id: "T001"
+    status: "implemented"
+  - id: "T002"
+    status: "implemented"
+  - id: "T003"
+    status: "implemented"
+
+required_endpoints: []
+
+modified_files:
+  - "backend/src/controllers/laporanController.js"
+  - "backend/src/controllers/stokController.js"
+  - "backend/tests/should-could-contract.test.js"
+  - "backend/should-could-step1-audit.md"
+  - "backend/checkpoints/should-could-step1-audit.yaml"
+
+test_result:
+  status: "passed"
+  passed: 91
+  failed: 0
+  skipped: 0
+
+warnings:
+  - severity: MEDIUM
+    message: "Schema Step 1.1 ditambahkan, tetapi route endpoint FR-07, FR-11, FR-13, dan FR-14 belum diimplementasikan."

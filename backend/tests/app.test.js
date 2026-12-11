@@ -70,7 +70,7 @@ describe('Express app', () => {
 
   it('returns a consistent error response for malformed JSON', async () => {
     const response = await request(app)
-      .post('/api/v1/test')
+      .post('/api/v1/auth/register')
       .set('Content-Type', 'application/json')
       .send('{');
 

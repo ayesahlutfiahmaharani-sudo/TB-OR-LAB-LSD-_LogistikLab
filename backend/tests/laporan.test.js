@@ -157,23 +157,34 @@ describe('GET /mutasi', () => {
   });
 
   it('rejects invalid filter values', async () => {
-    mockUser('kepala_lab');
+    const queryHandler = mockUser('kepala_lab');
 
     const response = await request(app)
       .get('/api/v1/mutasi?jenis_mutasi=rusak')
       .set('Authorization', `Bearer ${token()}`);
 
     expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({
+      status: 'error',
+      message: 'Validasi gagal',
+      errors: [{ field: 'jenis_mutasi' }],
+    });
+    expect(queryHandler).not.toHaveBeenCalled();
   });
 
   it('rejects reversed mutation date range', async () => {
-    mockUser('kepala_lab');
+    const queryHandler = mockUser('kepala_lab');
 
     const response = await request(app)
       .get('/api/v1/mutasi?tanggal_dari=2026-12-12&tanggal_sampai=2026-12-11')
       .set('Authorization', `Bearer ${token()}`);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      status: 'error',
+      message: 'tanggal_dari tidak boleh lebih besar dari tanggal_sampai',
+    });
+    expect(queryHandler).not.toHaveBeenCalled();
   });
 
   it('rejects requests without a token', async () => {
@@ -250,23 +261,34 @@ describe('GET /laporan/mutasi', () => {
   });
 
   it('returns 400 for a non-sequential academic year', async () => {
-    mockUser('kepala_lab');
+    const queryHandler = mockUser('kepala_lab');
 
     const response = await request(app)
       .get('/api/v1/laporan/mutasi?tahun_ajaran=2026/2028&semester=genap')
       .set('Authorization', `Bearer ${token()}`);
 
     expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({
+      status: 'error',
+      message: 'tahun_ajaran tidak berurutan',
+    });
+    expect(queryHandler).not.toHaveBeenCalled();
   });
 
   it('returns 422 for an invalid semester or academic-year format', async () => {
-    mockUser('kepala_lab');
+    const queryHandler = mockUser('kepala_lab');
 
     const response = await request(app)
       .get('/api/v1/laporan/mutasi?tahun_ajaran=2026-2027&semester=genap')
       .set('Authorization', `Bearer ${token()}`);
 
     expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({
+      status: 'error',
+      message: 'Validasi gagal',
+      errors: [{ field: 'tahun_ajaran' }],
+    });
+    expect(queryHandler).not.toHaveBeenCalled();
   });
 
   it('rejects laboran and dosen_asisten', async () => {

@@ -1,0 +1,37 @@
+metadata:
+  generated: "2026-12-11"
+  source_tasks: "backend/implementation-plan-should-could.md"
+  target_batch: "should-could-step1"
+
+summary:
+  total_tasks: 3
+  implemented_tasks: 3
+  missing_tasks: 0
+  coverage_percentage: 100.0
+
+mapping:
+  - task_id: "T001"
+    status: "implemented"
+    evidence:
+      - "backend/should-could-step1-audit.md"
+      - "backend/checkpoints/should-could-step1-audit.yaml"
+  - task_id: "T002"
+    status: "implemented"
+    evidence:
+      - "backend/src/controllers/stokController.js"
+      - "backend/src/controllers/laporanController.js"
+      - "backend/tests/should-could-contract.test.js"
+  - task_id: "T003"
+    status: "implemented"
+    evidence:
+      - "backend/src/middleware/errorHandler.js"
+      - "backend/should-could-step1-audit.md"
+
+missing_tasks: []
+orphan_tasks: []
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "Langkah 1.1 tidak mengimplementasikan route baru; audit mencatat endpoint yang akan diselesaikan pada fase berikutnya."

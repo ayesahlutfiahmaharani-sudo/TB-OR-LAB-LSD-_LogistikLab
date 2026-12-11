@@ -166,7 +166,10 @@ describe('Auth endpoints', () => {
       .set('Authorization', `Bearer ${login.body.data.token}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.status).toBe('success');
+    expect(response.body).toEqual({
+      status: 'success',
+      data: { message: 'Berhasil logout' },
+    });
     expect(pool.execute).toHaveBeenLastCalledWith(
       expect.stringContaining('INSERT INTO auth_token_revocations'),
       [expect.any(String), expect.any(Number)],

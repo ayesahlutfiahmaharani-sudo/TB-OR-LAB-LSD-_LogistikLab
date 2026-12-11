@@ -58,6 +58,8 @@ paths:
                     $ref: '#/components/schemas/Pengguna'
         '409':
           $ref: '#/components/responses/Conflict'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '422':
           $ref: '#/components/responses/Unprocessable'
   /auth/login:
@@ -90,6 +92,8 @@ paths:
                     $ref: '#/components/schemas/LoginData'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '422':
           $ref: '#/components/responses/Unprocessable'
   /auth/logout:
@@ -104,6 +108,20 @@ paths:
       responses:
         '200':
           description: Berhasil logout
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  data:
+                    type: object
+                    properties:
+                      message:
+                        type: string
+                        example: Berhasil logout
         '401':
           $ref: '#/components/responses/Unauthorized'
   /auth/me:
@@ -187,6 +205,8 @@ paths:
                     $ref: '#/components/schemas/Meta'
         '401':
           $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
     post:
       tags:
       - Bahan
@@ -218,6 +238,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '422':
           $ref: '#/components/responses/Unprocessable'
   /bahan/{id_bahan}:
@@ -249,6 +271,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
     put:
       tags:
       - Bahan
@@ -285,6 +309,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -330,6 +356,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '422':
           $ref: '#/components/responses/Unprocessable'
   /batch:
@@ -340,8 +368,8 @@ paths:
       x-peran:
       - laboran
       - kepala_lab
-      x-prioritas: Must (FR-02, FR-07)
-      description: '**Peran:** laboran, kepala_lab. **Prioritas:** Must (FR-02, FR-07).'
+      x-prioritas: Must (FR-02), Should (FR-07)
+      description: '**Peran:** laboran, kepala_lab. **Prioritas:** Must (FR-02), Should (FR-07).'
       parameters:
       - name: id_bahan
         in: query
@@ -386,6 +414,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
     post:
       tags:
       - Batch
@@ -423,6 +453,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '422':
           $ref: '#/components/responses/Unprocessable'
   /batch/{id_batch}:
@@ -456,6 +488,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /pengajuan:
     get:
       tags:
@@ -517,6 +551,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
     post:
       tags:
       - Pengajuan
@@ -553,6 +589,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '422':
@@ -638,6 +676,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '422':
           $ref: '#/components/responses/Unprocessable'
   /pengajuan/{id_pengajuan}/batal:
@@ -713,6 +753,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /pengajuan/{id_pengajuan}/penyerahan:
     post:
       tags:
@@ -750,6 +792,8 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /penyerahan/{id_penyerahan}:
     get:
       tags:
@@ -782,6 +826,8 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /pengembalian:
     get:
       tags:
@@ -1078,6 +1124,10 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /laporan/mutasi:
     get:
       tags:
@@ -1131,6 +1181,8 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/Unprocessable'
   /laporan/mutasi/export:
     get:
       tags:

@@ -247,4 +247,21 @@ describe('Batch endpoints', () => {
 
     expect(response.status).toBe(401);
   });
+
+  it('returns the documented validation error for invalid list filters', async () => {
+    const queryHandler = vi.fn();
+    mockUser('laboran', queryHandler);
+
+    const response = await request(app)
+      .get('/api/v1/batch?status_kedaluwarsa=expired')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({
+      status: 'error',
+      message: 'Validasi gagal',
+      errors: [{ field: 'status_kedaluwarsa' }],
+    });
+    expect(queryHandler).not.toHaveBeenCalled();
+  });
 });

@@ -28,6 +28,16 @@ export const semesterReportQuerySchema = z
   })
   .strict();
 
+export const laporanExportQuerySchema = z
+  .object({
+    tahun_ajaran: z
+      .string()
+      .regex(/^\d{4}\/\d{4}$/, 'tahun_ajaran harus berbentuk YYYY/YYYY'),
+    semester: z.enum(['ganjil', 'genap']),
+    format: z.enum(['pdf', 'xlsx']),
+  })
+  .strict();
+
 export async function listMutations(req, res) {
   const filters = mutationQuerySchema.parse(req.query);
   const result = await getMutationLog(filters);

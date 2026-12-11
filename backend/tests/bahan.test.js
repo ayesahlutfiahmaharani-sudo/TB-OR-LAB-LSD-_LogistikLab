@@ -349,4 +349,21 @@ describe('Bahan endpoints', () => {
 
     expect(response.status).toBe(401);
   });
+
+  it('returns the documented validation error for invalid list filters', async () => {
+    const queryHandler = vi.fn();
+    mockUser('laboran', queryHandler);
+
+    const response = await request(app)
+      .get('/api/v1/bahan?status_aktif=active')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({
+      status: 'error',
+      message: 'Validasi gagal',
+      errors: [{ field: 'status_aktif' }],
+    });
+    expect(queryHandler).not.toHaveBeenCalled();
+  });
 });

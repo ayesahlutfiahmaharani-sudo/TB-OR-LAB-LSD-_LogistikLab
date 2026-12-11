@@ -1,0 +1,65 @@
+metadata:
+  generated: "2026-12-11"
+  source_plan: "backend/implementation-plan-api-openapi-integration.md"
+  target_tasks: "backend/implementation-plan-api-openapi-integration.md"
+
+summary:
+  total_plan_items: 4
+  covered_plan_items: 4
+  missing_plan_items: 0
+  coverage_percentage: 100.0
+  total_tasks_generated: 5
+  orphan_tasks: 0
+
+phases:
+  - phase_id: "Phase-1"
+    phase_name: "Inventaris dan audit kontrak"
+    items:
+      - item_id: "1.1"
+        description: "Audit operasi Must dan daftar operasi Should/Could di luar cakupan."
+        tasks: ["T001"]
+  - phase_id: "Phase-2"
+    phase_name: "Menutup gap kontrak Must"
+    items:
+      - item_id: "2.1"
+        description: "Perbaiki penyimpangan kontrak pada operasi Must."
+        tasks: ["T002"]
+  - phase_id: "Phase-3"
+    phase_name: "Tes kesesuaian seluruh API"
+    items:
+      - item_id: "3.1"
+        description: "Contract tests dan regresi untuk operasi Must."
+        tasks: ["T003", "T004"]
+  - phase_id: "Phase-4"
+    phase_name: "Uji integrasi frontend (prasyarat source)"
+    items:
+      - item_id: "4.1"
+        description: "Verifikasi alur UI Must terhadap API."
+        tasks: ["T005"]
+
+missing_plan_items: []
+orphan_tasks: []
+
+upstream_trace:
+  - plan_item: "1.1"
+    source_requirements: ["REQ-FR-01", "REQ-FR-02", "REQ-FR-03", "REQ-FR-04", "REQ-FR-05", "REQ-FR-06", "REQ-FR-08", "REQ-FR-09", "REQ-FR-15", "REQ-NFR-02", "REQ-NFR-03", "REQ-NFR-07", "REQ-BR-05", "REQ-BR-06", "REQ-BR-09"]
+    tasks: ["T001", "T003"]
+    full_trace: "Must requirements → 1.1 → T001,T003"
+  - plan_item: "2.1"
+    source_requirements: ["REQ-FR-01", "REQ-FR-02", "REQ-FR-03", "REQ-FR-04", "REQ-FR-05", "REQ-FR-06", "REQ-FR-08", "REQ-FR-09", "REQ-FR-15", "REQ-NFR-02", "REQ-NFR-03", "REQ-NFR-07", "REQ-BR-05", "REQ-BR-06", "REQ-BR-09"]
+    tasks: ["T002"]
+    full_trace: "Must requirements → 2.1 → T002"
+  - plan_item: "3.1"
+    source_requirements: ["REQ-FR-01", "REQ-FR-02", "REQ-FR-03", "REQ-FR-04", "REQ-FR-05", "REQ-FR-06", "REQ-FR-08", "REQ-FR-09", "REQ-FR-15", "REQ-NFR-02", "REQ-NFR-03", "REQ-NFR-07", "REQ-BR-05", "REQ-BR-06", "REQ-BR-09"]
+    tasks: ["T003", "T004"]
+    full_trace: "Must requirements → 3.1 → T003,T004"
+  - plan_item: "4.1"
+    source_requirements: ["REQ-FR-01", "REQ-FR-02", "REQ-FR-03", "REQ-FR-04", "REQ-FR-05", "REQ-FR-06", "REQ-FR-08", "REQ-FR-09", "REQ-FR-15"]
+    tasks: ["T005"]
+    full_trace: "Must UI requirements → 4.1 → T005"
+
+validation:
+  passed: true
+  errors: []
+  warnings:
+    - "T005 tertahan sampai source frontend tersedia."
