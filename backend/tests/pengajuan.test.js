@@ -690,6 +690,10 @@ describe('Pengajuan endpoints', () => {
     expect(response.status).toBe(200);
     expect(response.body.data.status).toBe('disetujui');
     expect(connection.commit).toHaveBeenCalled();
+    const detailLockQuery = execute.mock.calls
+      .map(([sql]) => sql)
+      .find((sql) => sql.includes('FROM detail_pengajuan') && sql.includes('FOR UPDATE'));
+    expect(detailLockQuery).toMatch(/ORDER BY id_detail_pengajuan\s+FOR UPDATE/);
   });
 
   it('rejects verification above available stock and rolls back', async () => {

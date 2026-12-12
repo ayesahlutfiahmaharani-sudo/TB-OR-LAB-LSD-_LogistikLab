@@ -306,8 +306,8 @@ export async function verifyPengajuan(idPengajuan, input, user) {
       `SELECT id_detail_pengajuan, id_bahan, jumlah_diminta, jumlah_disetujui
        FROM detail_pengajuan
        WHERE id_pengajuan = ?
-       FOR UPDATE
-       ORDER BY id_detail_pengajuan`,
+       ORDER BY id_detail_pengajuan
+       FOR UPDATE`,
       [idPengajuan],
     );
 
