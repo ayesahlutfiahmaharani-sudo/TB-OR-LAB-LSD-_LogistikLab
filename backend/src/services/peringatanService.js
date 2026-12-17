@@ -35,7 +35,7 @@ export function toApiBatchKedaluwarsa(row) {
       ? row.tanggal_kedaluwarsa.toISOString().slice(0, 10)
       : row.tanggal_kedaluwarsa ?? null;
 
-  return {
+  const result = {
     id_batch: Number(row.id_batch),
     kode_batch: row.kode_batch,
     id_bahan: Number(row.id_bahan),
@@ -47,12 +47,25 @@ export function toApiBatchKedaluwarsa(row) {
         ? null
         : Number(row.hari_tersisa),
   };
+
+  if (row.satuan !== undefined) {
+    result.satuan = row.satuan;
+  }
+  if (row.tanggal_masuk !== undefined) {
+    result.tanggal_masuk =
+      row.tanggal_masuk instanceof Date
+        ? row.tanggal_masuk.toISOString().slice(0, 10)
+        : row.tanggal_masuk;
+  }
+
+  return result;
 }
 
 export async function getExpiryWarnings() {
   const [rows] = await pool.execute(
-    `SELECT bb.id_batch, bb.kode_batch, bb.id_bahan, b.nama_bahan,
+    `SELECT bb.id_batch, bb.kode_batch, bb.id_bahan, b.nama_bahan, b.satuan,
             bb.stok_sisa,
+            DATE_FORMAT(bb.tanggal_masuk, '%Y-%m-%d') AS tanggal_masuk,
             DATE_FORMAT(bb.tanggal_kedaluwarsa, '%Y-%m-%d') AS tanggal_kedaluwarsa,
             DATEDIFF(bb.tanggal_kedaluwarsa, CURDATE()) AS hari_tersisa,
             CASE

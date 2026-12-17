@@ -1439,6 +1439,11 @@ input:where([type='file']):focus {
   padding-right: 0.5rem;
 }
 
+.px-2\.5 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
 .px-3 {
   padding-left: 0.75rem;
   padding-right: 0.75rem;
@@ -1859,6 +1864,10 @@ input:where([type='file']):focus {
   color: rgb(100 116 139 / var(--tw-text-opacity, 1));
 }
 
+.hover\:border-primary\/30:hover {
+  border-color: rgb(37 99 235 / 0.3);
+}
+
 .hover\:bg-background:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(248 250 252 / var(--tw-bg-opacity, 1));
@@ -1892,6 +1901,11 @@ input:where([type='file']):focus {
   background-color: rgb(255 255 255 / 0.4);
 }
 
+.hover\:text-on-primary-light:hover {
+  --tw-text-opacity: 1;
+  color: rgb(30 64 175 / var(--tw-text-opacity, 1));
+}
+
 .hover\:text-on-surface:hover {
   --tw-text-opacity: 1;
   color: rgb(15 23 42 / var(--tw-text-opacity, 1));
@@ -1900,6 +1914,10 @@ input:where([type='file']):focus {
 .hover\:text-primary-dark:hover {
   --tw-text-opacity: 1;
   color: rgb(30 64 175 / var(--tw-text-opacity, 1));
+}
+
+.hover\:underline:hover {
+  text-decoration-line: underline;
 }
 
 .hover\:opacity-90:hover {
@@ -1979,6 +1997,10 @@ input:where([type='file']):focus {
 @media (min-width: 640px) {
   .sm\:static {
     position: static;
+  }
+
+  .sm\:col-span-2 {
+    grid-column: span 2 / span 2;
   }
 
   .sm\:m-0 {
@@ -2088,6 +2110,26 @@ input:where([type='file']):focus {
 }
 
 @media (min-width: 1024px) {
+  .lg\:col-span-12 {
+    grid-column: span 12 / span 12;
+  }
+
+  .lg\:col-span-2 {
+    grid-column: span 2 / span 2;
+  }
+
+  .lg\:col-span-3 {
+    grid-column: span 3 / span 3;
+  }
+
+  .lg\:col-span-4 {
+    grid-column: span 4 / span 4;
+  }
+
+  .lg\:col-span-8 {
+    grid-column: span 8 / span 8;
+  }
+
   .lg\:my-0 {
     margin-top: 0px;
     margin-bottom: 0px;
@@ -2103,6 +2145,10 @@ input:where([type='file']):focus {
 
   .lg\:hidden {
     display: none;
+  }
+
+  .lg\:grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
   }
 
   .lg\:grid-cols-2 {
@@ -2139,5 +2185,11 @@ input:where([type='file']):focus {
     line-height: 40px;
     letter-spacing: -0.5px;
     font-weight: 700;
+  }
+}
+
+@media (min-width: 1280px) {
+  .xl\:grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

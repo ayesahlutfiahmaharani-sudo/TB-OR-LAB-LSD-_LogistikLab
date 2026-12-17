@@ -127,6 +127,51 @@ describe('GET /mutasi', () => {
     expect(queryHandler.mock.calls[0][0]).toContain('DATE(ms.waktu_mutasi) <= ?');
   });
 
+  it('includes relational fields satuan, alasan, mata_praktikum, and pengaju when present', async () => {
+    mockUser('kepala_lab', async (sql) => {
+      if (sql.includes('COUNT(*)')) return [[{ total: 1 }], undefined];
+      if (sql.includes('FROM mutasi_stok ms')) {
+        return [[{
+          id_mutasi: 12,
+          id_batch: 4,
+          kode_batch: 'ETN-20260610-01',
+          nama_bahan: 'Etanol 96%',
+          satuan: 'liter',
+          jenis_mutasi: 'keluar',
+          sumber: 'penyerahan',
+          jumlah: '2.00',
+          waktu_mutasi: new Date('2026-10-14T07:30:00.000Z'),
+          id_pengguna: 3,
+          nama_pengguna: 'Hendra Wijaya, S.Si.',
+          username_pengguna: 'hendra.wijaya',
+          alasan: null,
+          mata_praktikum: 'Kimia Dasar',
+          id_pengaju: 1,
+          nama_pengaju: 'Dr. Rina Kartika, M.Si.',
+          username_pengaju: 'rina.kartika',
+        }], undefined];
+      }
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+
+    const response = await request(app)
+      .get('/api/v1/mutasi?q=Kimia')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.body.data[0]).toMatchObject({
+      id_mutasi: 12,
+      satuan: 'liter',
+      alasan: null,
+      mata_praktikum: 'Kimia Dasar',
+      pengaju: {
+        id_pengguna: 1,
+        nama: 'Dr. Rina Kartika, M.Si.',
+        username: 'rina.kartika',
+      },
+    });
+  });
+
   it('allows laboran to list mutations', async () => {
     mockUser('laboran', async (sql) => {
       if (sql.includes('COUNT(*)')) return [[{ total: 0 }], undefined];
@@ -338,6 +383,15 @@ describe('GET /laporan/mutasi/export', () => {
           keluar_penyesuaian: '1.00',
         }], undefined];
       }
+      if (sql.includes('FROM mutasi_stok ms')) {
+        return [[], undefined];
+      }
+      if (sql.includes('HAVING stok_tersedia <= b.batas_minimum')) {
+        return [[], undefined];
+      }
+      if (sql.includes('FROM batch_bahan bb')) {
+        return [[], undefined];
+      }
       throw new Error(`Unexpected query: ${sql}`);
     });
   }
@@ -398,6 +452,32 @@ describe('GET /laporan/mutasi/export', () => {
     );
 
     expect(response.status).toBe(401);
+  });
+});
+
+describe('GET /mutasi/export', () => {
+  it('exports mutation history PDF for kepala_lab and rejects dosen_asisten', async () => {
+    mockUser('kepala_lab', async (sql) => {
+      if (sql.includes('COUNT(*)')) return [[{ total: 0 }], undefined];
+      if (sql.includes('FROM mutasi_stok ms')) return [[], undefined];
+      if (sql.includes('FROM kelola_stok ks')) return [[], undefined];
+      throw new Error(`Unexpected query: ${sql}`);
+    });
+
+    const response = await request(app)
+      .get('/api/v1/mutasi/export')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toContain('application/pdf');
+    expect(response.body.subarray(0, 4).toString()).toBe('%PDF');
+
+    mockUser('dosen_asisten');
+    const forbidden = await request(app)
+      .get('/api/v1/mutasi/export')
+      .set('Authorization', `Bearer ${token()}`);
+
+    expect(forbidden.status).toBe(403);
   });
 });
 

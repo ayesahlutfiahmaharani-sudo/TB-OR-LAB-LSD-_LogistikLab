@@ -25,7 +25,7 @@ export function toApiMutasi(row) {
       }
     : null);
 
-  return {
+  const result = {
     id_mutasi: Number(row.id_mutasi),
     id_batch: Number(row.id_batch),
     kode_batch: row.kode_batch,
@@ -40,6 +40,27 @@ export function toApiMutasi(row) {
         : row.waktu_mutasi,
     pengguna: toApiPenggunaRingkas(pengguna),
   };
+
+  if (row.satuan !== undefined) {
+    result.satuan = row.satuan;
+  }
+  if (row.alasan !== undefined) {
+    result.alasan = row.alasan ?? null;
+  }
+  if (row.mata_praktikum !== undefined) {
+    result.mata_praktikum = row.mata_praktikum ?? null;
+  }
+  if (row.id_pengaju !== undefined) {
+    result.pengaju = row.id_pengaju
+      ? toApiPenggunaRingkas({
+          id_pengguna: row.id_pengaju,
+          nama: row.nama_pengaju,
+          username: row.username_pengaju,
+        })
+      : null;
+  }
+
+  return result;
 }
 
 export function buildSemesterPeriod(tahunAjaran, semester) {
@@ -102,7 +123,23 @@ function toApiReportItem(row) {
   };
 }
 
-export async function getMutationLog(filters) {
+const mutationRelationalJoins = `
+       FROM mutasi_stok ms
+       JOIN batch_bahan bb ON bb.id_batch = ms.id_batch
+       JOIN bahan b ON b.id_bahan = bb.id_bahan
+       JOIN pengguna p ON p.id_pengguna = ms.id_pengguna
+       LEFT JOIN kelola_stok ks ON ks.id_kelola = ms.id_kelola
+       LEFT JOIN detail_penyerahan dp_s ON dp_s.id_detail_penyerahan = ms.id_detail_penyerahan
+       LEFT JOIN penyerahan py_s ON py_s.id_penyerahan = dp_s.id_penyerahan
+       LEFT JOIN pengajuan pg_s ON pg_s.id_pengajuan = py_s.id_pengajuan
+       LEFT JOIN pengguna u_s ON u_s.id_pengguna = pg_s.id_pengaju
+       LEFT JOIN pengembalian pb ON pb.id_pengembalian = ms.id_pengembalian
+       LEFT JOIN detail_penyerahan dp_k ON dp_k.id_detail_penyerahan = pb.id_detail_penyerahan
+       LEFT JOIN penyerahan py_k ON py_k.id_penyerahan = dp_k.id_penyerahan
+       LEFT JOIN pengajuan pg_k ON pg_k.id_pengajuan = py_k.id_pengajuan
+       LEFT JOIN pengguna u_k ON u_k.id_pengguna = pg_k.id_pengaju`;
+
+function buildMutationFilters(filters = {}) {
   if (
     filters.tanggal_dari &&
     filters.tanggal_sampai &&
@@ -141,28 +178,58 @@ export async function getMutationLog(filters) {
     values.push(filters.tanggal_sampai);
   }
 
-  const clause = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const qTrim = typeof filters.q === 'string' ? filters.q.trim() : '';
+  if (qTrim) {
+    const pattern = `%${qTrim.toLowerCase()}%`;
+    conditions.push(
+      `(LOWER(b.nama_bahan) LIKE ?
+        OR LOWER(bb.kode_batch) LIKE ?
+        OR LOWER(COALESCE(ks.alasan, '')) LIKE ?
+        OR LOWER(p.nama) LIKE ?
+        OR LOWER(p.username) LIKE ?
+        OR LOWER(COALESCE(pg_s.mata_praktikum, pg_k.mata_praktikum, '')) LIKE ?
+        OR LOWER(COALESCE(u_s.nama, u_k.nama, '')) LIKE ?)`,
+    );
+    values.push(pattern, pattern, pattern, pattern, pattern, pattern, pattern);
+  }
+
+  return {
+    clause: conditions.length ? `WHERE ${conditions.join(' AND ')}` : '',
+    values,
+    hasSearch: Boolean(qTrim),
+  };
+}
+
+export async function getMutationLog(filters) {
+  const { clause, values, hasSearch } = buildMutationFilters(filters);
   const countValues = [...values];
-  const [countRows] = await pool.execute(
-    `SELECT COUNT(*) AS total
+  const countFrom = hasSearch
+    ? mutationRelationalJoins
+    : `
        FROM mutasi_stok ms
        JOIN batch_bahan bb ON bb.id_batch = ms.id_batch
-       JOIN bahan b ON b.id_bahan = bb.id_bahan
+       JOIN bahan b ON b.id_bahan = bb.id_bahan`;
+
+  const [countRows] = await pool.execute(
+    `SELECT COUNT(*) AS total
+       ${countFrom}
        ${clause}`,
     countValues,
   );
 
   const offset = (filters.page - 1) * filters.limit;
   const [rows] = await pool.execute(
-    `SELECT ms.id_mutasi, ms.id_batch, bb.kode_batch, b.nama_bahan,
+    `SELECT ms.id_mutasi, ms.id_batch, bb.kode_batch, b.nama_bahan, b.satuan,
             ms.jenis_mutasi, ms.sumber, ms.jumlah,
             ms.waktu_mutasi,
             p.id_pengguna, p.nama AS nama_pengguna,
-            p.username AS username_pengguna
-       FROM mutasi_stok ms
-       JOIN batch_bahan bb ON bb.id_batch = ms.id_batch
-       JOIN bahan b ON b.id_bahan = bb.id_bahan
-       JOIN pengguna p ON p.id_pengguna = ms.id_pengguna
+            p.username AS username_pengguna,
+            ks.alasan,
+            COALESCE(pg_s.mata_praktikum, pg_k.mata_praktikum) AS mata_praktikum,
+            COALESCE(u_s.id_pengguna, u_k.id_pengguna) AS id_pengaju,
+            COALESCE(u_s.nama, u_k.nama) AS nama_pengaju,
+            COALESCE(u_s.username, u_k.username) AS username_pengaju
+       ${mutationRelationalJoins}
        ${clause}
        ORDER BY ms.waktu_mutasi DESC, ms.id_mutasi DESC
        LIMIT ? OFFSET ?`,
@@ -177,6 +244,29 @@ export async function getMutationLog(filters) {
       total: Number(countRows[0].total),
     },
   };
+}
+
+export async function getMutationListForExport(filters = {}) {
+  const { clause, values } = buildMutationFilters(filters);
+  const [rows] = await pool.execute(
+    `SELECT ms.id_mutasi, ms.id_batch, bb.kode_batch, b.nama_bahan, b.satuan,
+            ms.jenis_mutasi, ms.sumber, ms.jumlah,
+            ms.waktu_mutasi,
+            p.id_pengguna, p.nama AS nama_pengguna,
+            p.username AS username_pengguna,
+            ks.alasan,
+            COALESCE(pg_s.mata_praktikum, pg_k.mata_praktikum) AS mata_praktikum,
+            COALESCE(u_s.id_pengguna, u_k.id_pengguna) AS id_pengaju,
+            COALESCE(u_s.nama, u_k.nama) AS nama_pengaju,
+            COALESCE(u_s.username, u_k.username) AS username_pengaju
+       ${mutationRelationalJoins}
+       ${clause}
+       ORDER BY ms.waktu_mutasi DESC, ms.id_mutasi DESC
+       LIMIT 500`,
+    values,
+  );
+
+  return rows.map(toApiMutasi);
 }
 
 export async function getSemesterReport(filters) {

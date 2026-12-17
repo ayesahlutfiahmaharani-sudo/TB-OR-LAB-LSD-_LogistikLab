@@ -266,14 +266,18 @@ describe('GET /peringatan/kedaluwarsa', () => {
     expect(queryHandler.mock.calls[0][0]).toContain('bb.stok_sisa > 0');
   });
 
-  it('rejects kepala_lab and dosen_asisten', async () => {
-    mockUser('kepala_lab');
+  it('allows kepala_lab to read expiry warnings and rejects dosen_asisten', async () => {
+    mockUser('kepala_lab', async (sql) => {
+      if (sql.includes('FROM batch_bahan bb')) return [[], undefined];
+      throw new Error(`Unexpected query: ${sql}`);
+    });
 
     const kepalaResponse = await request(app)
       .get('/api/v1/peringatan/kedaluwarsa')
       .set('Authorization', `Bearer ${token()}`);
 
-    expect(kepalaResponse.status).toBe(403);
+    expect(kepalaResponse.status).toBe(200);
+    expect(kepalaResponse.body.status).toBe('success');
 
     mockUser('dosen_asisten');
     const dosenResponse = await request(app)

@@ -158,6 +158,8 @@ module.exports = {
   getPeringatanKedaluwarsa: (token) =>
     apiRequest('GET', '/peringatan/kedaluwarsa', { token }),
   getMutasi: (token, query = {}) => apiRequest('GET', '/mutasi', { token, query }),
+  exportMutasi: (token, query = {}) =>
+    apiRequest('GET', '/mutasi/export', { token, query, rawResponse: true }),
   getLaporanMutasi: (token, { tahun_ajaran, semester }) =>
     apiRequest('GET', '/laporan/mutasi', { token, query: { tahun_ajaran, semester } }),
   exportLaporanMutasi: (token, { tahun_ajaran, semester, format }) =>

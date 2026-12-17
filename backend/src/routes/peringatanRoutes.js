@@ -17,7 +17,7 @@ peringatanRoutes.get(
 peringatanRoutes.get(
   '/kedaluwarsa',
   authenticate,
-  authorizeRoles('laboran'),
+  authorizeRoles('laboran', 'kepala_lab'),
   expiryWarnings,
 );
 

@@ -1,13 +1,83 @@
-<header class="flex flex-col gap-1">
-  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
-    Peringatan Stok Menipis
-  </h1>
-  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
-    Bahan dengan stok &le; batas minimum
-  </p>
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+  <div class="flex flex-col gap-1">
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Peringatan Stok Menipis
+    </h1>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+      Ringkasan kondisi stok kritis, status kedaluwarsa batch, dan aktivitas mutasi terbaru laboratorium
+    </p>
+  </div>
+  <div class="flex flex-wrap items-center gap-gutter-sm">
+    <a href="/kepala-lab/stok-batch" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-button bg-surface text-on-surface border border-border font-label text-label-lg hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+      <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">inventory_2</span>
+      <span data-design-text-token="label-lg">Stok &amp; Batch</span>
+    </a>
+    <a href="/kepala-lab/riwayat-mutasi" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+      <span data-design-text-token="label-lg">Riwayat Mutasi</span>
+    </a>
+  </div>
 </header>
 
+<!-- Ringkasan KPI Monitoring Kepala Lab -->
+<section aria-label="Ringkasan monitoring stok" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Bahan Aktif</span>
+      <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums"><%= kpi.activeBahanCount %></span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Terdaftar di inventaris</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button bg-info-container text-on-info-container shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">science</span>
+    </span>
+  </article>
+
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Stok Menipis</span>
+      <span data-design-text-token="headline-lg" class="font-headline text-headline-lg <%= kpi.lowStockCount > 0 ? 'text-error' : 'text-on-success-container' %> tabular-nums"><%= kpi.lowStockCount %></span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Stok &le; batas minimum</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button <%= kpi.lowStockCount > 0 ? 'bg-error-container text-on-error-container' : 'bg-success-container text-on-success-container' %> shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">warning</span>
+    </span>
+  </article>
+
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Mendekati Kedaluwarsa</span>
+      <span data-design-text-token="headline-lg" class="font-headline text-headline-lg <%= kpi.nearExpiryCount > 0 ? 'text-on-warning-container' : 'text-on-surface' %> tabular-nums"><%= kpi.nearExpiryCount %></span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Batch sisa &le; 30 hari</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button bg-warning-container text-on-warning-container shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">schedule</span>
+    </span>
+  </article>
+
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Sudah Kedaluwarsa</span>
+      <span data-design-text-token="headline-lg" class="font-headline text-headline-lg <%= kpi.expiredCount > 0 ? 'text-error' : 'text-on-surface' %> tabular-nums"><%= kpi.expiredCount %></span>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Batch masih bersisa stok</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button bg-error-container text-on-error-container shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">event_busy</span>
+    </span>
+  </article>
+</section>
+
+<!-- 1. Tabel Bahan dengan Stok Menipis -->
 <section id="tabel-stok-menipis" class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+    <div>
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Daftar Bahan Stok Menipis</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Bahan dengan stok tersedia &le; batas minimum (tidak termasuk batch kedaluwarsa)</p>
+    </div>
+    <a href="/kepala-lab/stok-batch" class="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+      <span>Lihat semua stok</span>
+      <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+    </a>
+  </header>
   <div class="overflow-x-auto">
     <table class="w-full text-left border-collapse">
       <thead class="sticky top-0 bg-surface-subtle border-b border-border">
@@ -17,23 +87,151 @@
           <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Batas Minimum</span></th>
           <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Satuan</span></th>
           <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Status</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Tindakan</span></th>
         </tr>
       </thead>
       <tbody class="divide-y divide-border">
         <% if (lowStockItems.length === 0) { %>
           <tr>
-            <td colspan="5" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+            <td colspan="6" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
               Seluruh stok bahan berada di atas batas minimum.
             </td>
           </tr>
         <% } else { %>
           <% lowStockItems.forEach(function(item) { %>
-            <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
-              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= item.nama %></span></td>
-              <td class="px-gutter-lg py-3 font-body text-body-md text-error text-right tabular-nums"><span data-design-text-token="body-md"><%= item.stokTersedia %></span></td>
-              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted text-right tabular-nums"><span data-design-text-token="body-md"><%= item.batasMin %></span></td>
+            <tr class="hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface">
+                <div class="font-label text-label-lg text-on-surface"><%= item.nama %></div>
+                <div class="font-body text-body-sm text-on-surface-muted"><%= item.kategori %> &middot; <%= item.lokasi %></div>
+              </td>
+              <td class="px-gutter-lg py-3 font-label text-label-lg text-error text-right tabular-nums"><span data-design-text-token="label-lg"><%= formatQty(item.stokTersedia) %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted text-right tabular-nums"><span data-design-text-token="body-md"><%= formatQty(item.batasMin) %></span></td>
               <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= item.satuan %></span></td>
               <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: 'Menipis' }) %></td>
+              <td class="px-gutter-lg py-3 text-right">
+                <a href="/kepala-lab/riwayat-mutasi?id_bahan=<%= item.id %>" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-button border border-border bg-surface text-on-surface font-label text-label-sm hover:bg-primary-light hover:text-on-primary-light hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-body-md" aria-hidden="true">history</span>
+                  <span>Riwayat</span>
+                </a>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 2. Ringkasan Batch Kedaluwarsa & Mendekati Kedaluwarsa -->
+<section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+    <div>
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Perhatian Kedaluwarsa Batch</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Batch bersisa stok yang sudah kedaluwarsa atau mendekati kedaluwarsa (&le; 30 hari)</p>
+    </div>
+    <a href="/kepala-lab/stok-batch?status_kedaluwarsa=mendekati" class="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+      <span>Lihat semua batch</span>
+      <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+    </a>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Kode Batch</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Bahan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Tgl Masuk</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Kedaluwarsa</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Stok Sisa</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Status</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% if (expiryAlertBatches.length === 0) { %>
+          <tr>
+            <td colspan="6" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+              Tidak ada batch yang kedaluwarsa atau mendekati kedaluwarsa saat ini.
+            </td>
+          </tr>
+        <% } else { %>
+          <% expiryAlertBatches.slice(0, 8).forEach(function(b) { %>
+            <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-mono text-mono-sm text-on-surface"><span data-design-text-token="mono-sm"><%= b.kodeBatch %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface">
+                <a href="/kepala-lab/stok-batch?id_bahan=<%= b.idBahan %>" class="font-label text-label-lg text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm"><%= b.namaBahan %></a>
+              </td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><%= b.tglMasukFormatted %></td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-label text-label-lg <%= b.statusApi === 'sudah_kedaluwarsa' ? 'text-error' : 'text-on-warning-container' %> tabular-nums"><%= b.tglKedaluwarsaFormatted %></div>
+                <div class="font-body text-body-sm text-on-surface-muted"><%= b.hariTersisaLabel %></div>
+              </td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><%= formatQty(b.stokSisa) %> <%= b.satuan %></td>
+              <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: b.statusLabel }) %></td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 3. Aktivitas Mutasi Terbaru (Masuk, Keluar, Alasan & Pihak Terlibat) -->
+<section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+    <div>
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Aktivitas Mutasi Terbaru</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Catatan terbaru tanggal penambahan/pengurangan, sumber atau alasan, jumlah, dan petugas terlibat</p>
+    </div>
+    <a href="/kepala-lab/riwayat-mutasi" class="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+      <span>Lihat semua riwayat</span>
+      <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_forward</span>
+    </a>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Tanggal &amp; Waktu</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Bahan &amp; Batch</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Jenis</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Sumber &amp; Alasan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Jumlah</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Pihak Terlibat</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% if (recentMutations.length === 0) { %>
+          <tr>
+            <td colspan="6" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+              Belum ada aktivitas mutasi tercatat.
+            </td>
+          </tr>
+        <% } else { %>
+          <% recentMutations.forEach(function(m) { %>
+            <tr class="hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-sm text-on-surface-muted whitespace-nowrap tabular-nums"><%= m.tanggalFormatted %></td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-label text-label-lg text-on-surface"><%= m.namaBahan %></div>
+                <div class="font-mono text-mono-sm text-on-surface-muted"><%= m.kodeBatch %></div>
+              </td>
+              <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: m.jenisLabel }) %></td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-label text-label-sm text-on-surface"><%= m.sumberLabel %></div>
+                <div class="font-body text-body-sm <%= m.alasan ? 'text-on-surface-subtle' : 'text-on-surface-muted' %>">
+                  <%= m.alasan ? ('Alasan: ' + m.alasan) : m.keterangan %>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3 text-right whitespace-nowrap font-label text-label-lg tabular-nums <%= m.jenisMutasi === 'masuk' ? 'text-on-success-container' : 'text-error' %>">
+                <%= m.jenisMutasi === 'masuk' ? '+' : '-' %><%= formatQty(m.jumlah) %> <span class="font-body text-body-sm text-on-surface-muted"><%= m.satuan %></span>
+              </td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-body text-body-md text-on-surface"><%= m.petugasNama %></div>
+                <% if (m.pengajuNama) { %>
+                  <div class="font-body text-body-sm text-on-surface-subtle">Peminta: <%= m.pengajuNama %></div>
+                <% } else if (m.petugasUsername !== '-') { %>
+                  <div class="font-body text-body-sm text-on-surface-muted">@<%= m.petugasUsername %></div>
+                <% } %>
+              </td>
             </tr>
           <% }) %>
         <% } %>

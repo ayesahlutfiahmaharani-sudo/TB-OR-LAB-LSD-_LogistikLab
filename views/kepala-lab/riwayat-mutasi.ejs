@@ -1,0 +1,299 @@
+<%
+  const exportQueryParams = new URLSearchParams();
+  Object.entries(filters || {}).forEach(function([k, v]) {
+    if (v) exportQueryParams.set(k, v);
+  });
+  const exportPdfUrl = '/kepala-lab/riwayat-mutasi/ekspor' + (exportQueryParams.toString() ? ('?' + exportQueryParams.toString()) : '');
+%>
+
+<header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+  <div class="flex flex-col gap-1">
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Riwayat Mutasi &amp; Penyesuaian Stok
+    </h1>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+      Telusuri tanggal penambahan dan pengurangan stok, sumber/alasan kejadian, jumlah, serta petugas yang terlibat
+    </p>
+  </div>
+  <a
+    href="<%= exportPdfUrl %>"
+    target="_blank"
+    rel="noopener"
+    class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change self-start sm:self-auto"
+  >
+    <span class="material-symbols-outlined text-title-md text-error" aria-hidden="true">picture_as_pdf</span>
+    <span data-design-text-token="label-lg">Ekspor PDF</span>
+  </a>
+</header>
+
+<!-- Ringkasan KPI Mutasi -->
+<section aria-label="Ringkasan riwayat mutasi" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span class="font-label text-label-sm text-on-surface-muted">Total Transaksi</span>
+      <span class="font-headline text-headline-lg text-on-surface tabular-nums"><%= kpi.totalTransaksi %></span>
+      <span class="font-body text-body-sm text-on-surface-muted">Catatan mutasi ditemukan</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button bg-info-container text-on-info-container shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">receipt_long</span>
+    </span>
+  </article>
+
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span class="font-label text-label-sm text-on-surface-muted">Aktivitas Masuk</span>
+      <span class="font-headline text-headline-lg text-on-success-container tabular-nums"><%= kpi.masukCount %></span>
+      <span class="font-body text-body-sm text-on-surface-muted">Batch baru / pengembalian</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button bg-success-container text-on-success-container shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">arrow_downward</span>
+    </span>
+  </article>
+
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span class="font-label text-label-sm text-on-surface-muted">Aktivitas Keluar</span>
+      <span class="font-headline text-headline-lg text-error tabular-nums"><%= kpi.keluarCount %></span>
+      <span class="font-body text-body-sm text-on-surface-muted">Praktikum / pengurangan</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button bg-error-container text-on-error-container shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">arrow_upward</span>
+    </span>
+  </article>
+
+  <article class="bg-surface border border-border rounded-card p-gutter-md shadow-sm flex items-start justify-between gap-gutter-sm">
+    <div class="flex flex-col gap-1">
+      <span class="font-label text-label-sm text-on-surface-muted">Catatan Penyesuaian</span>
+      <span class="font-headline text-headline-lg text-on-warning-container tabular-nums"><%= kpi.penyesuaianCount %></span>
+      <span class="font-body text-body-sm text-on-surface-muted">Rusak / kedaluwarsa / koreksi</span>
+    </div>
+    <span class="inline-flex items-center justify-center w-10 h-10 rounded-button bg-warning-container text-on-warning-container shrink-0" aria-hidden="true">
+      <span class="material-symbols-outlined text-title-md">tune</span>
+    </span>
+  </article>
+</section>
+
+<!-- Bar Filter Riwayat Mutasi -->
+<form action="/kepala-lab/riwayat-mutasi" method="GET" class="bg-surface border border-border rounded-card p-gutter-md shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-gutter-md items-end">
+  <div class="flex flex-col gap-1 lg:col-span-3">
+    <label for="filter-mutasi-bahan" class="font-label text-label-sm text-on-surface-muted">Bahan</label>
+    <select id="filter-mutasi-bahan" name="id_bahan" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+      <option value="">Semua Bahan</option>
+      <% bahanOptions.forEach(function(opt) { %>
+        <option value="<%= opt.id %>" <%= String(opt.id) === filters.id_bahan ? 'selected' : '' %>><%= opt.nama %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-1 lg:col-span-2">
+    <label for="filter-mutasi-jenis" class="font-label text-label-sm text-on-surface-muted">Jenis Mutasi</label>
+    <select id="filter-mutasi-jenis" name="jenis_mutasi" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+      <option value="">Semua Jenis</option>
+      <option value="masuk" <%= filters.jenis_mutasi === 'masuk' ? 'selected' : '' %>>Masuk (+)</option>
+      <option value="keluar" <%= filters.jenis_mutasi === 'keluar' ? 'selected' : '' %>>Keluar (-)</option>
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-1 lg:col-span-3">
+    <label for="filter-mutasi-sumber" class="font-label text-label-sm text-on-surface-muted">Sumber / Kategori Kejadian</label>
+    <select id="filter-mutasi-sumber" name="sumber" class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none">
+      <option value="">Semua Sumber</option>
+      <% Object.entries(sumberMeta).forEach(function([key, meta]) { %>
+        <option value="<%= key %>" <%= filters.sumber === key ? 'selected' : '' %>><%= meta.label %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-1 lg:col-span-2">
+    <label for="filter-tanggal-dari" class="font-label text-label-sm text-on-surface-muted">Dari Tanggal</label>
+    <input
+      id="filter-tanggal-dari"
+      name="tanggal_dari"
+      type="date"
+      value="<%= filters.tanggal_dari %>"
+      class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
+    >
+  </div>
+
+  <div class="flex flex-col gap-1 lg:col-span-2">
+    <label for="filter-tanggal-sampai" class="font-label text-label-sm text-on-surface-muted">Sampai Tanggal</label>
+    <input
+      id="filter-tanggal-sampai"
+      name="tanggal_sampai"
+      type="date"
+      value="<%= filters.tanggal_sampai %>"
+      class="w-full px-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
+    >
+  </div>
+
+  <div class="flex flex-col gap-1 sm:col-span-2 lg:col-span-8">
+    <label for="filter-mutasi-q" class="font-label text-label-sm text-on-surface-muted">Cari Alasan, Bahan, Kode Batch, atau Nama Petugas</label>
+    <div class="relative flex items-center">
+      <span class="material-symbols-outlined text-title-md text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+      <input
+        id="filter-mutasi-q"
+        name="q"
+        type="search"
+        value="<%= filters.q %>"
+        placeholder="Mis. kedaluwarsa, rusak, tumpah, Hendra, praktikum..."
+        class="w-full pl-10 pr-gutter-md py-2.5 rounded-input bg-surface border border-border text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-2 focus:ring-primary-light focus:outline-none"
+      >
+    </div>
+  </div>
+
+  <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-end gap-gutter-sm">
+    <a href="/kepala-lab/riwayat-mutasi" class="inline-flex items-center justify-center px-gutter-md py-2.5 rounded-button bg-surface text-on-surface border border-border font-label text-label-lg hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+      <span>Reset</span>
+    </a>
+    <button type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">filter_list</span>
+      <span>Tampilkan</span>
+    </button>
+  </div>
+</form>
+
+<!-- Tabel 1: Log Mutasi Penambahan & Pengurangan Stok -->
+<section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-sm">
+    <div>
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Log Mutasi Penambahan &amp; Pengurangan Stok</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+        Menampilkan <%= mutations.length %> dari <%= pagination.total %> transaksi mutasi (Halaman <%= pagination.page %> / <%= pagination.total_pages %>)
+      </p>
+    </div>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Tanggal &amp; Waktu</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Bahan &amp; Batch</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Jenis</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Sumber &amp; Alasan</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Jumlah</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Pihak Terlibat</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% if (mutations.length === 0) { %>
+          <tr>
+            <td colspan="6" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+              Tidak ada log mutasi yang sesuai dengan filter yang dipilih.
+            </td>
+          </tr>
+        <% } else { %>
+          <% mutations.forEach(function(m) { %>
+            <tr class="hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-sm text-on-surface-muted whitespace-nowrap tabular-nums"><%= m.tanggalFormatted %></td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-label text-label-lg text-on-surface"><%= m.namaBahan %></div>
+                <div class="font-mono text-mono-sm text-on-surface-muted"><%= m.kodeBatch %></div>
+              </td>
+              <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: m.jenisLabel }) %></td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-label text-label-sm text-on-surface"><%= m.sumberLabel %></div>
+                <div class="font-body text-body-sm <%= m.alasan ? 'text-on-surface-subtle' : 'text-on-surface-muted' %>">
+                  <%= m.alasan ? ('Alasan: ' + m.alasan) : m.keterangan %>
+                </div>
+              </td>
+              <td class="px-gutter-lg py-3 text-right whitespace-nowrap font-label text-label-lg tabular-nums <%= m.jenisMutasi === 'masuk' ? 'text-on-success-container' : 'text-error' %>">
+                <%= m.jenisMutasi === 'masuk' ? '+' : '-' %><%= formatQty(m.jumlah) %> <span class="font-body text-body-sm text-on-surface-muted"><%= m.satuan %></span>
+              </td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-body text-body-md text-on-surface"><%= m.petugasNama %></div>
+                <% if (m.pengajuNama) { %>
+                  <div class="font-body text-body-sm text-on-surface-subtle">Peminta: <%= m.pengajuNama %></div>
+                <% } else if (m.petugasUsername !== '-') { %>
+                  <div class="font-body text-body-sm text-on-surface-muted">@<%= m.petugasUsername %></div>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (pagination.total_pages > 1) {
+       const buildPageHref = function(targetPage) {
+         const p = new URLSearchParams();
+         Object.entries(filters || {}).forEach(function([k, v]) {
+           if (v) p.set(k, v);
+         });
+         p.set('page', String(targetPage));
+         return '/kepala-lab/riwayat-mutasi?' + p.toString();
+       };
+  %>
+    <footer class="px-gutter-lg py-gutter-md border-t border-border flex flex-wrap items-center justify-between gap-gutter-sm bg-surface-subtle">
+      <span class="font-body text-body-sm text-on-surface-muted">Halaman <%= pagination.page %> dari <%= pagination.total_pages %></span>
+      <div class="flex items-center gap-gutter-sm">
+        <% if (pagination.page > 1) { %>
+          <a href="<%= buildPageHref(pagination.page - 1) %>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-button bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_left</span>
+            <span>Sebelumnya</span>
+          </a>
+        <% } %>
+        <% if (pagination.page < pagination.total_pages) { %>
+          <a href="<%= buildPageHref(pagination.page + 1) %>" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-button bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span>Berikutnya</span>
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">chevron_right</span>
+          </a>
+        <% } %>
+      </div>
+    </footer>
+  <% } %>
+</section>
+
+<!-- Tabel 2: Rincian Catatan Penyesuaian Stok (Rusak / Kedaluwarsa / Koreksi) -->
+<section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+  <header class="px-gutter-lg py-gutter-md border-b border-border">
+    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Rincian Penyesuaian Stok (Rusak, Kedaluwarsa &amp; Koreksi)</h2>
+    <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Audit detail setiap penyesuaian stok manual beserta alasan dan sisa stok batch terbaru (<%= adjustments.length %> catatan)</p>
+  </header>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead class="bg-surface-subtle border-b border-border">
+        <tr>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Waktu</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Bahan &amp; Batch</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Arah</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Jumlah</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Alasan Penyesuaian</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Sisa Batch</span></th>
+          <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Petugas</span></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-border">
+        <% if (adjustments.length === 0) { %>
+          <tr>
+            <td colspan="7" class="px-gutter-lg py-8 text-center font-body text-body-md text-on-surface-muted">
+              Tidak ada catatan penyesuaian stok yang sesuai dengan filter.
+            </td>
+          </tr>
+        <% } else { %>
+          <% adjustments.forEach(function(a) { %>
+            <tr class="hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-sm text-on-surface-muted whitespace-nowrap tabular-nums"><%= a.waktuFormatted %></td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-label text-label-lg text-on-surface"><%= a.namaBahan %></div>
+                <div class="font-mono text-mono-sm text-on-surface-muted"><%= a.kodeBatch %></div>
+              </td>
+              <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: a.jenisLabel }) %></td>
+              <td class="px-gutter-lg py-3 text-right whitespace-nowrap font-label text-label-lg tabular-nums <%= a.jenisNorm === 'masuk' ? 'text-on-success-container' : 'text-error' %>">
+                <%= a.jenisNorm === 'masuk' ? '+' : '-' %><%= formatQty(a.jumlah) %> <span class="font-body text-body-sm text-on-surface-muted"><%= a.satuan %></span>
+              </td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><%= a.alasan %></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted text-right whitespace-nowrap tabular-nums"><%= formatQty(a.stokSisaBaru) %> <%= a.satuan %></td>
+              <td class="px-gutter-lg py-3">
+                <div class="font-body text-body-md text-on-surface"><%= a.petugasNama %></div>
+                <% if (a.petugasUsername !== '-') { %>
+                  <div class="font-body text-body-sm text-on-surface-muted">@<%= a.petugasUsername %></div>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</section>
