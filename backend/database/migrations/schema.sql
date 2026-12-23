@@ -41,6 +41,7 @@ CREATE TABLE bahan (
   status_aktif  BOOLEAN       NOT NULL DEFAULT TRUE,
   lokasi_simpan VARCHAR(100)  NULL,
   PRIMARY KEY (id_bahan),
+  UNIQUE KEY uq_bahan_nama (nama_bahan),
   CONSTRAINT chk_bahan_batas_minimum CHECK (batas_minimum >= 0)
 ) ENGINE=InnoDB;
 

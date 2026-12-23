@@ -115,6 +115,32 @@ describe('Bahan endpoints', () => {
     ]);
   });
 
+  it('returns conflict when creating a bahan with a duplicate name', async () => {
+    const duplicateError = Object.assign(new Error('duplicate entry'), {
+      code: 'ER_DUP_ENTRY',
+    });
+    mockUser('laboran', async () => {
+      throw duplicateError;
+    });
+
+    const response = await request(app)
+      .post('/api/v1/bahan')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({
+        nama_bahan: 'hexane',
+        kategori: 'bahan',
+        satuan: 'liter',
+        batas_minimum: 1,
+        lokasi_simpan: 'Rak A',
+      });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      status: 'error',
+      message: 'Nama bahan sudah digunakan',
+    });
+  });
+
   it('lists materials with stock totals and normalized API fields for any authenticated role', async () => {
     const queryHandler = vi.fn(async (sql) => {
       if (sql.includes('COUNT(*)')) return [[{ total: 1 }], undefined];
@@ -308,6 +334,43 @@ describe('Bahan endpoints', () => {
     });
     expect(connection.commit).toHaveBeenCalledOnce();
     expect(connection.rollback).not.toHaveBeenCalled();
+  });
+
+  it('returns conflict when updating to a duplicate material name', async () => {
+    const duplicateError = Object.assign(new Error('duplicate entry'), {
+      code: 'ER_DUP_ENTRY',
+    });
+    const connection = {
+      beginTransaction: vi.fn(),
+      execute: vi.fn()
+        .mockResolvedValueOnce([[{ id_bahan: 1, satuan: 'liter' }], undefined])
+        .mockRejectedValueOnce(duplicateError),
+      commit: vi.fn(),
+      rollback: vi.fn(),
+      release: vi.fn(),
+    };
+    pool.getConnection.mockResolvedValue(connection);
+    mockUser('laboran');
+
+    const response = await request(app)
+      .put('/api/v1/bahan/1')
+      .set('Authorization', `Bearer ${token()}`)
+      .send({
+        nama_bahan: 'hexane',
+        kategori: 'bahan',
+        satuan: 'liter',
+        batas_minimum: 2,
+        lokasi_simpan: 'Rak A',
+      });
+
+    expect(response.status).toBe(409);
+    expect(response.body).toEqual({
+      status: 'error',
+      message: 'Nama bahan sudah digunakan',
+    });
+    expect(connection.rollback).toHaveBeenCalledOnce();
+    expect(connection.commit).not.toHaveBeenCalled();
+    expect(connection.release).toHaveBeenCalledOnce();
   });
 
   it('updates the active status for a laboran', async () => {

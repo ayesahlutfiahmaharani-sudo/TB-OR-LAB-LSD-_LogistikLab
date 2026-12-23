@@ -10,7 +10,10 @@ const dotenv = require('dotenv');
 
 // Muat konfigurasi environment root dan backend/.env sebelum modul backend diimpor
 dotenv.config({ path: path.join(__dirname, '.env') });
-dotenv.config({ path: path.join(__dirname, 'backend', '.env') });
+dotenv.config({
+  path: path.join(__dirname, 'backend', '.env'),
+  override: true,
+});
 
 // Pastikan path sertifikat SSL relatif di backend/.env tetap mengarah ke folder backend/
 if (process.env.DB_SSL_CA && !path.isAbsolute(process.env.DB_SSL_CA)) {

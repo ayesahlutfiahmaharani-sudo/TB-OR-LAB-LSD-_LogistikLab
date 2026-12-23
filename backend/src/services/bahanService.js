@@ -93,18 +93,27 @@ export async function getBahan(idBahan) {
 }
 
 export async function createBahan(input) {
-  const [result] = await pool.execute(
-    `INSERT INTO bahan
-       (nama_bahan, kategori, satuan, batas_minimum, lokasi_simpan)
-     VALUES (?, ?, ?, ?, ?)`,
-    [
-      input.nama_bahan,
-      toDatabaseCategory(input.kategori),
-      input.satuan,
-      input.batas_minimum,
-      input.lokasi_simpan,
-    ],
-  );
+  let result;
+
+  try {
+    [result] = await pool.execute(
+      `INSERT INTO bahan
+         (nama_bahan, kategori, satuan, batas_minimum, lokasi_simpan)
+       VALUES (?, ?, ?, ?, ?)`,
+      [
+        input.nama_bahan,
+        toDatabaseCategory(input.kategori),
+        input.satuan,
+        input.batas_minimum,
+        input.lokasi_simpan,
+      ],
+    );
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      throw httpError(409, 'Nama bahan sudah digunakan');
+    }
+    throw error;
+  }
 
   return getBahan(result.insertId);
 }
@@ -156,6 +165,9 @@ export async function updateBahan(idBahan, input) {
   } catch (error) {
     if (transactionStarted) {
       await connection.rollback();
+    }
+    if (error.code === 'ER_DUP_ENTRY') {
+      throw httpError(409, 'Nama bahan sudah digunakan');
     }
     throw error;
   } finally {
