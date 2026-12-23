@@ -23,6 +23,17 @@ function todayUtc() {
   return new Date().toISOString().slice(0, 10);
 }
 
+const EXPIRY_ACTION_CONFIG = {
+  expired: {
+    status: 'sudah_kedaluwarsa',
+    reason: 'Kedaluwarsa',
+  },
+  near: {
+    status: 'mendekati',
+    reason: 'Mendekati kedaluwarsa',
+  },
+};
+
 // --- 1a & 1b. Data Master Bahan ---
 router.get('/bahan', async (req, res) => {
   try {
@@ -472,19 +483,22 @@ router.post('/verifikasi/:id', async (req, res) => {
 router.get('/penyerahan', async (req, res) => {
   try {
     const token = req.session.token;
-    const [r1, r2] = await Promise.all([
+    const [r1, r2, history] = await Promise.all([
       api.getPengajuan(token, { status: 'disetujui', limit: 100 }),
       api.getPengajuan(token, { status: 'disetujui_sebagian', limit: 100 }),
+      loadKnownHandovers(req),
     ]);
     const ready = [...(r1.data || []), ...(r2.data || [])]
       .map(mapRequest)
       .sort((a, b) => b.id - a.id);
+    const deliveredHistory = history.filter((h) => h.isDelivered);
 
     return res.render('laboran/penyerahan-list', {
       layout: 'layouts/dashboard',
       title: 'Penyerahan Bahan (FEFO)',
       activePage: 'penyerahan',
       requests: ready,
+      history: deliveredHistory,
     });
   } catch (err) {
     return handleRouteError(req, res, err, '/laboran/bahan');
@@ -642,6 +656,7 @@ async function loadKnownHandovers(req) {
         pengajuanId: ho.id_pengajuan,
         mataPraktikum: pj ? pj.mata_praktikum : `Pengajuan #${ho.id_pengajuan}`,
         waktuPenyerahan: formatDateTimeID(ho.waktu_penyerahan),
+        isDelivered: Boolean(pj),
         items: (ho.detail || []).map((d) => {
           const b = batchById.get(d.id_batch) || {};
           return {
@@ -739,24 +754,98 @@ router.post('/pengembalian', async (req, res) => {
 
 // --- 6. Penyesuaian Stok (Pengurangan) ---
 router.get('/penyesuaian', async (req, res) => {
+  let actionConfig = null;
   try {
     const token = req.session.token;
-    const [matResp, batchResp] = await Promise.all([
-      api.getBahan(token, { status_aktif: 'true', limit: 100 }),
+    const actionMode = String(req.query.mode || '').trim();
+    const actionBatchId = Number(req.query.batch_id || 0);
+    const actionMaterialId = Number(req.query.material_id || 0);
+    const hasActionQuery = Boolean(actionMode || actionBatchId || actionMaterialId);
+    actionConfig = EXPIRY_ACTION_CONFIG[actionMode];
+
+    if (
+      hasActionQuery &&
+      (!actionConfig || !actionBatchId || !actionMaterialId)
+    ) {
+      req.session.flash = {
+        type: 'error',
+        message: 'Data penanganan batch tidak lengkap atau tidak valid.',
+        dismissible: true,
+      };
+      return res.redirect('/laboran/kedaluwarsa');
+    }
+
+    const [matResp, batchResp, batchDetailResp] = await Promise.all([
+      api.getBahan(
+        token,
+        actionConfig
+          ? { limit: 100 }
+          : { status_aktif: 'true', limit: 100 },
+      ),
       api.getBatches(token, { masih_ada_stok: 'true', limit: 100 }),
+      actionConfig
+        ? api.getBatchById(token, actionBatchId)
+        : Promise.resolve(null),
     ]);
+
+    const materials = (matResp.data || []).map(mapMaterial);
+    const batches = (batchResp.data || []).map(mapBatch);
+
+    if (actionConfig) {
+      const batchDetail = batchDetailResp && batchDetailResp.data;
+      if (
+        !batchDetail ||
+        Number(batchDetail.id_bahan) !== actionMaterialId ||
+        Number(batchDetail.stok_sisa) <= 0 ||
+        batchDetail.status_kedaluwarsa !== actionConfig.status
+      ) {
+        req.session.flash = {
+          type: 'error',
+          message: 'Batch tidak tersedia untuk penanganan status kedaluwarsa.',
+          dismissible: true,
+        };
+        return res.redirect('/laboran/kedaluwarsa');
+      }
+
+      if (!batches.some((batch) => batch.id === actionBatchId)) {
+        batches.unshift(mapBatch(batchDetail));
+      }
+
+      if (!materials.some((material) => material.id === actionMaterialId)) {
+        const materialDetailResp = await api.getBahanById(token, actionMaterialId);
+        materials.unshift(mapMaterial(materialDetailResp.data));
+      }
+    }
+
     return res.render('laboran/penyesuaian', {
       layout: 'layouts/dashboard',
       title: 'Penyesuaian Stok (Pengurangan)',
       activePage: 'penyesuaian',
       pageScript: '/js/laboran.js',
-      materials: (matResp.data || []).map(mapMaterial),
-      batches: (batchResp.data || []).map(mapBatch),
-      values: {},
+      materials,
+      batches,
+      values: actionConfig
+        ? {
+            material_id: actionMaterialId,
+            batch_id: actionBatchId,
+            alasan: actionConfig.reason,
+          }
+        : {},
       errors: {},
+      expiryAction: actionConfig
+        ? {
+            mode: actionMode,
+            reason: actionConfig.reason,
+          }
+        : null,
     });
   } catch (err) {
-    return handleRouteError(req, res, err, '/laboran/bahan');
+    return handleRouteError(
+      req,
+      res,
+      err,
+      actionConfig ? '/laboran/kedaluwarsa' : '/laboran/bahan',
+    );
   }
 });
 
@@ -766,6 +855,8 @@ router.post('/penyesuaian', async (req, res) => {
   const batchId = Number(req.body.batch_id);
   const jumlahKurang = Number(req.body.jumlah_kurang || 0);
   const alasan = String(req.body.alasan || '').trim();
+  const expiryMode = String(req.body.expiry_mode || '').trim();
+  const expiryAction = EXPIRY_ACTION_CONFIG[expiryMode] || null;
 
   const errors = {};
   if (!batchId) errors.jumlah_kurang = 'Pilih batch terlebih dahulu';
@@ -775,7 +866,10 @@ router.post('/penyesuaian', async (req, res) => {
   if (Object.keys(errors).length > 0) {
     try {
       const [matResp, batchResp] = await Promise.all([
-        api.getBahan(token, { status_aktif: 'true', limit: 100 }),
+        api.getBahan(
+          token,
+          expiryAction ? { limit: 100 } : { status_aktif: 'true', limit: 100 },
+        ),
         api.getBatches(token, { masih_ada_stok: 'true', limit: 100 }),
       ]);
       return res.status(422).render('laboran/penyesuaian', {
@@ -787,9 +881,17 @@ router.post('/penyesuaian', async (req, res) => {
         batches: (batchResp.data || []).map(mapBatch),
         values: { material_id: materialId, batch_id: batchId, jumlah_kurang: jumlahKurang, alasan },
         errors,
+        expiryAction: expiryAction
+          ? { mode: expiryMode, reason: expiryAction.reason }
+          : null,
       });
     } catch (err) {
-      return handleRouteError(req, res, err, '/laboran/penyesuaian');
+      return handleRouteError(
+        req,
+        res,
+        err,
+        expiryAction ? '/laboran/kedaluwarsa' : '/laboran/penyesuaian',
+      );
     }
   }
 
@@ -813,9 +915,16 @@ router.post('/penyesuaian', async (req, res) => {
       message: `Pengurangan stok berhasil disimpan: ${before} → ${after} ${satuan} (Alasan: ${alasan}).`,
       dismissible: true,
     };
-    return res.redirect('/laboran/penyesuaian');
+    return res.redirect(
+      expiryAction ? '/laboran/kedaluwarsa' : '/laboran/penyesuaian',
+    );
   } catch (err) {
-    return handleRouteError(req, res, err, '/laboran/penyesuaian');
+    return handleRouteError(
+      req,
+      res,
+      err,
+      expiryAction ? '/laboran/kedaluwarsa' : '/laboran/penyesuaian',
+    );
   }
 });
 
@@ -834,6 +943,7 @@ router.get('/kedaluwarsa', async (req, res) => {
     const mapGroup = (arr, statusLabel) =>
       (arr || []).map((b) => ({
         id: b.id_batch,
+        materialId: b.id_bahan,
         kodeBatch: b.kode_batch || String(b.id_batch),
         namaBahan: b.nama_bahan,
         stokSisa: b.stok_sisa,

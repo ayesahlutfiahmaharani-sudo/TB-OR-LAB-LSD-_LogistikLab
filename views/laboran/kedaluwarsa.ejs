@@ -14,9 +14,9 @@
 
 <%
   const sections = [
-    { title: 'Sudah Kedaluwarsa', rows: groups.expired, dayClass: 'text-error' },
-    { title: 'Mendekati Kedaluwarsa', rows: groups.nearExpiry, dayClass: 'text-on-warning-container' },
-    { title: 'Masih Aman', rows: groups.safe, dayClass: 'text-on-success-container' },
+    { title: 'Sudah Kedaluwarsa', rows: groups.expired, dayClass: 'text-error', actionMode: 'expired' },
+    { title: 'Mendekati Kedaluwarsa', rows: groups.nearExpiry, dayClass: 'text-on-warning-container', actionMode: 'near' },
+    { title: 'Masih Aman', rows: groups.safe, dayClass: 'text-on-success-container', actionMode: null },
   ];
 %>
 
@@ -35,12 +35,13 @@
             <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Tgl Kedaluwarsa</span></th>
             <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container text-right"><span data-design-text-token="label-md">Sisa Hari</span></th>
             <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Status</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-neutral-container"><span data-design-text-token="label-md">Aksi</span></th>
           </tr>
         </thead>
         <tbody class="divide-y divide-border">
           <% if (sec.rows.length === 0) { %>
             <tr>
-              <td colspan="6" class="px-gutter-lg py-6 text-center font-body text-body-md text-on-surface-muted">
+              <td colspan="7" class="px-gutter-lg py-6 text-center font-body text-body-md text-on-surface-muted">
                 Tidak ada batch pada kategori ini.
               </td>
             </tr>
@@ -53,6 +54,18 @@
                 <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted tabular-nums"><span data-design-text-token="body-md"><%= formatDateID(b.tglKedaluwarsa) %></span></td>
                 <td class="px-gutter-lg py-3 font-body text-body-md <%= sec.dayClass %> text-right tabular-nums"><span data-design-text-token="body-md"><%= b.sisaHari !== null && b.sisaHari !== undefined ? (b.sisaHari + ' hari') : '-' %></span></td>
                 <td class="px-gutter-lg py-3"><%- include('../partials/badge', { status: b.status }) %></td>
+                <td class="px-gutter-lg py-3">
+                  <% if (sec.actionMode) { %>
+                    <a
+                      href="/laboran/penyesuaian?material_id=<%= b.materialId %>&batch_id=<%= b.id %>&mode=<%= sec.actionMode %>"
+                      class="inline-flex items-center justify-center px-gutter-md py-2 rounded-button bg-primary text-on-primary font-label text-label-sm hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change"
+                    >
+                      <span data-design-text-token="label-sm">Tindak lanjuti</span>
+                    </a>
+                  <% } else { %>
+                    <span class="font-body text-body-sm text-on-surface-muted">-</span>
+                  <% } %>
+                </td>
               </tr>
             <% }) %>
           <% } %>
