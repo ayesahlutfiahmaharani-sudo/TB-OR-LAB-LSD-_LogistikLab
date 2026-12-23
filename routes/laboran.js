@@ -409,7 +409,7 @@ router.post('/verifikasi/:id', async (req, res) => {
   const statusVerifUi = String(req.body.status_verifikasi || 'Disetujui');
   const statusApi = uiStatusToApi(statusVerifUi);
   const keterangan = String(req.body.keterangan || '').trim();
-  const approvedMap = req.body.approved || {};
+  const approvedValues = req.body.approved || {};
 
   let requestItem;
   let materials = [];
@@ -439,8 +439,11 @@ router.post('/verifikasi/:id', async (req, res) => {
     });
   }
 
-  const detailPayload = requestItem.items.map((it) => {
-    let qty = Number(approvedMap[it.idDetail] ?? it.jumlahDiminta);
+  const detailPayload = requestItem.items.map((it, index) => {
+    const rawQty = Array.isArray(approvedValues)
+      ? approvedValues[index]
+      : approvedValues[it.idDetail];
+    let qty = Number(rawQty ?? it.jumlahDiminta);
     if (statusApi === 'ditolak') qty = 0;
     if (statusApi === 'disetujui') qty = it.jumlahDiminta;
     return {
@@ -450,11 +453,13 @@ router.post('/verifikasi/:id', async (req, res) => {
   });
 
   try {
-    await api.verifyPengajuan(token, requestItem.id, {
+    const apiPayload = {
       status: statusApi,
       keterangan: keterangan || null,
       detail: detailPayload,
-    });
+    };
+
+    await api.verifyPengajuan(token, requestItem.id, apiPayload);
 
     req.session.flash = {
       type: 'success',

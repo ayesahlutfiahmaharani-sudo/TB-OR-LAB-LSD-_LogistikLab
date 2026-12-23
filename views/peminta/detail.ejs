@@ -1,5 +1,5 @@
 <%
-  const canCancel = requestItem.status === 'Diajukan';
+  const canCancel = ['Diajukan', 'Disetujui', 'Disetujui Sebagian'].includes(requestItem.status);
 %>
 <!-- Header Halaman dengan Tautan Kembali -->
 <header class="flex flex-col gap-gutter-xs">
@@ -129,7 +129,11 @@
 
   <% if (!canCancel) { %>
     <p data-design-text-token="body-sm" class="font-body text-body-sm text-error text-right">
-      Pengajuan yang sudah <%= requestItem.status.toLowerCase() %> tidak dapat dibatalkan.
+      <% if (requestItem.status === 'Diserahkan') { %>
+        Bahan pada pengajuan ini sudah diserahkan dan tidak dapat dibatalkan.
+      <% } else { %>
+        Pengajuan yang sudah <%= requestItem.status.toLowerCase() %> tidak dapat dibatalkan.
+      <% } %>
     </p>
   <% } %>
 </footer>
@@ -138,7 +142,7 @@
   <%- include('../partials/modal-confirm', {
     id: 'cancel-request-modal',
     title: 'Batalkan pengajuan?',
-    description: 'Pengajuan #' + requestItem.id + ' (' + requestItem.mataPraktikum + ', ' + formatDateID(requestItem.tglPraktikum) + ') akan berstatus Dibatalkan dan tidak diproses Laboran.',
+    description: 'Pengajuan #' + requestItem.id + ' (' + requestItem.mataPraktikum + ', ' + formatDateID(requestItem.tglPraktikum) + ') akan berstatus Dibatalkan selama bahan belum diserahkan.',
     confirmText: 'Ya, Batalkan',
     cancelText: 'Kembali',
     actionUrl: '/peminta/status/' + requestItem.id + '/batal',

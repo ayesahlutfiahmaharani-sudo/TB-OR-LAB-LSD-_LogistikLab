@@ -254,12 +254,30 @@ export async function cancelPengajuan(idPengajuan, user) {
     if (Number(pengajuan.id_pengaju) !== user.id_pengguna) {
       throw httpError(403, 'Anda tidak berhak membatalkan pengajuan ini');
     }
-    if (pengajuan.status !== 'diajukan') {
+    if (pengajuan.status === 'diserahkan') {
+      throw httpError(409, 'Pengajuan sudah diserahkan');
+    }
+    if (!['diajukan', 'disetujui', 'disetujui_sebagian'].includes(pengajuan.status)) {
       throw httpError(409, 'Pengajuan tidak dapat dibatalkan');
     }
 
+    const [penyerahanRows] = await connection.execute(
+      `SELECT id_penyerahan
+       FROM penyerahan
+       WHERE id_pengajuan = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [idPengajuan],
+    );
+    if (penyerahanRows.length > 0) {
+      throw httpError(409, 'Pengajuan sudah memiliki penyerahan');
+    }
+
     const [updateResult] = await connection.execute(
-      "UPDATE pengajuan SET status = 'dibatalkan' WHERE id_pengajuan = ? AND status = 'diajukan'",
+      `UPDATE pengajuan
+       SET status = 'dibatalkan'
+       WHERE id_pengajuan = ?
+         AND status IN ('diajukan', 'disetujui', 'disetujui_sebagian')`,
       [idPengajuan],
     );
     if (Number(updateResult.affectedRows || 0) !== 1) {
