@@ -8,10 +8,9 @@ export const pool = mysql.createPool({
   database: env.DB_NAME,
   user: env.DB_USER,
   password: env.DB_PASSWORD,
-  ssl: {
-    ca: readFileSync(env.DB_SSL_CA),
-    rejectUnauthorized: true,
-  },
+  ssl: env.DB_SSL_CA
+    ? { ca: readFileSync(env.DB_SSL_CA), rejectUnauthorized: true }
+    : undefined,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
