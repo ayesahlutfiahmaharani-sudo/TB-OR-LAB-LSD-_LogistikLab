@@ -1,8 +1,7 @@
 <%
-  const isSummaryMode = requestItem.status !== 'Diajukan' && !showDetailTable;
   const formErrors = typeof errors !== 'undefined' && errors ? errors : {};
 %>
-<% if (requestItem.status === 'Diajukan' || showDetailTable) { %>
+<% if (requestItem.status === 'Diajukan') { %>
   <!-- Mode 3b: Form Verifikasi Pengajuan -->
   <header class="flex flex-col gap-gutter-xs">
     <a href="/laboran/verifikasi" class="inline-flex items-center gap-1.5 text-primary hover:text-primary-dark font-label text-label-sm self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
@@ -110,6 +109,78 @@
       </footer>
     </section>
   </form>
+<% } else if (showDetailTable) { %>
+  <!-- Mode Detail: Detail Pengajuan dan Hasil Verifikasi (baca-saja) -->
+  <header class="flex flex-col gap-gutter-xs">
+    <a href="/laboran/verifikasi/<%= requestItem.id %>" class="inline-flex items-center gap-1.5 text-primary hover:text-primary-dark font-label text-label-sm self-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+      <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+      <span data-design-text-token="label-sm">Kembali ke Ringkasan Verifikasi</span>
+    </a>
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+      Detail Verifikasi Pengajuan #<%= requestItem.id %>
+    </h1>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+      <%= requestItem.pengaju %> · <%= requestItem.mataPraktikum %>
+    </p>
+  </header>
+
+  <section class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Status</span>
+      <div><%- include('../partials/badge', { status: requestItem.status }) %></div>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Tanggal Praktikum</span>
+      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums"><%= formatDateID(requestItem.tglPraktikum) %></span>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Tanggal Pengajuan</span>
+      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums"><%= formatDateID(requestItem.tglPengajuan) %></span>
+    </div>
+    <div class="flex flex-col gap-1">
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Diverifikasi oleh</span>
+      <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><%= requestItem.diverifikasiOleh || '-' %></span>
+    </div>
+  </section>
+
+  <section class="bg-surface border border-border rounded-card shadow-sm overflow-hidden">
+    <div class="px-gutter-lg py-gutter-md border-b border-border">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Rincian Bahan</h2>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead class="sticky top-0 bg-surface-subtle border-b border-border">
+          <tr>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Bahan</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Jumlah Diminta</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted text-right"><span data-design-text-token="label-md">Jumlah Disetujui</span></th>
+            <th scope="col" class="px-gutter-lg py-3.5 font-label text-label-md uppercase text-on-surface-muted"><span data-design-text-token="label-md">Satuan</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <% requestItem.items.forEach(function(it) { %>
+            <tr class="h-12 hover:bg-background transition-colors duration-state-change ease-state-change">
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface"><span data-design-text-token="body-md"><%= it.namaBahan %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= it.jumlahDiminta %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface text-right tabular-nums"><span data-design-text-token="body-md"><%= it.jumlahDisetujui !== null ? it.jumlahDisetujui : '-' %></span></td>
+              <td class="px-gutter-lg py-3 font-body text-body-md text-on-surface-muted"><span data-design-text-token="body-md"><%= it.satuan %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+    <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Keterangan Verifikasi</h2>
+    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface"><%= requestItem.keterangan || '-' %></p>
+  </section>
+
+  <footer class="flex flex-wrap items-center justify-end gap-gutter-sm">
+    <a href="/laboran/verifikasi" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+      <span data-design-text-token="label-lg">Kembali ke Daftar Verifikasi</span>
+    </a>
+  </footer>
 <% } else { %>
   <!-- Mode 3c: Ringkasan Hasil Verifikasi -->
   <header>

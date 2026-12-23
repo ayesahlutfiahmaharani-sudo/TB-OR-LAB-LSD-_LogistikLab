@@ -351,7 +351,20 @@
         alasanErr.classList.remove('flex');
       }
 
-      if (!valid) e.preventDefault();
+      if (!valid) {
+        e.preventDefault();
+        return;
+      }
+
+      const selectedBatchOption = batchAdj
+        ? batchAdj.options[batchAdj.selectedIndex]
+        : null;
+      const batchLabel = selectedBatchOption
+        ? selectedBatchOption.textContent.trim()
+        : `Batch ${batchAdj ? batchAdj.value : ''}`;
+      if (!window.confirm(`Kurangi stok ${batchLabel} sebesar ${qtyVal}?`)) {
+        e.preventDefault();
+      }
     });
   }
 })();

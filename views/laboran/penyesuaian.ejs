@@ -11,7 +11,19 @@
   </h1>
 </header>
 
+<% if (typeof expiryAction !== 'undefined' && expiryAction) { %>
+  <div role="alert" class="flex items-center gap-gutter-sm px-gutter-md py-3 rounded-card bg-warning-container text-on-warning-container border border-warning/25">
+    <span class="material-symbols-outlined text-title-md shrink-0" aria-hidden="true">warning</span>
+    <span data-design-text-token="label-lg" class="font-label text-label-lg">
+      Penanganan batch <%= expiryAction.reason.toLowerCase() %>. Masukkan jumlah stok yang akan dikurangi.
+    </span>
+  </div>
+<% } %>
+
 <form id="adj-form" action="/laboran/penyesuaian" method="POST" class="bg-surface border border-border rounded-card p-gutter-lg shadow-sm flex flex-col gap-gutter-lg max-w-3xl" novalidate>
+  <% if (typeof expiryAction !== 'undefined' && expiryAction) { %>
+    <input type="hidden" name="expiry_mode" value="<%= expiryAction.mode %>">
+  <% } %>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
     <div class="flex flex-col gap-1.5">
       <label for="bahan-adj" class="font-label text-label-lg text-on-surface">
@@ -100,9 +112,15 @@
   </div>
 
   <footer class="pt-gutter-md border-t border-border flex flex-wrap items-center justify-end gap-gutter-sm">
-    <button type="reset" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
-      <span data-design-text-token="label-lg">Batal</span>
-    </button>
+    <% if (typeof expiryAction !== 'undefined' && expiryAction) { %>
+      <a href="/laboran/kedaluwarsa" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Batal</span>
+      </a>
+    <% } else { %>
+      <button type="reset" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-surface text-primary border border-primary font-label text-label-lg hover:bg-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="label-lg">Batal</span>
+      </button>
+    <% } %>
     <button type="submit" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-button bg-primary text-on-primary font-label text-label-lg hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
       <span data-design-text-token="label-lg">Simpan Pengurangan</span>
     </button>
